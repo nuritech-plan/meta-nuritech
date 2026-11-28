@@ -14,9 +14,11 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--night);color:var(--ivory);font-family:var(--f-body);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:var(--night);color:var(--ivory);font-family:var(--f-body);-webkit-tap-highlight-color:transparent}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
-#track{position:relative;z-index:1;height:965vh;touch-action:pan-y}
+#track{position:fixed;inset:0;z-index:1;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#menu,#card,#gauge,#hint,#brand,#tools{touch-action:none}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
 
@@ -59,6 +61,22 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--violet);outline-off
 #card li{font-size:12px;padding:4px 10px;border:1px solid rgba(23,20,38,.18);border-radius:20px}
 #card .contact{margin-top:12px;padding-top:12px;border-top:1px solid rgba(23,20,38,.15);font-size:12.5px;line-height:1.8;user-select:text}
 
+#card .how{margin-top:12px;font-size:11.5px;color:var(--brass)}
+
+/* 오른쪽 세로 게이지: 다음 위치까지 필요한 스크롤 양 */
+#gauge{position:fixed;z-index:4;right:var(--gr);top:50%;transform:translateY(-50%);width:30px;height:min(44vh,360px);display:flex;flex-direction:column;align-items:center;background:var(--glass);border-radius:15px;box-shadow:0 10px 28px rgba(20,12,4,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+#gauge.in{opacity:1;visibility:visible}
+#gauge button{width:30px;height:32px;flex:none;border:0;background:none;color:var(--ink);padding:0;font-size:11px;line-height:1}
+#gauge button:disabled{opacity:.22;cursor:default}
+#gline{position:relative;flex:1;width:6px;border-radius:3px;background:rgba(23,20,38,.15)}
+#gfill{position:absolute;left:0;width:100%;height:0;border-radius:3px;background:linear-gradient(180deg,#c8a468,#6a4bff)}
+#gknob{position:absolute;left:50%;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:3px solid var(--violet);box-shadow:0 0 12px rgba(106,75,255,.55)}
+#gauge.moving #gknob{opacity:0}
+#glabel{position:absolute;right:0;top:calc(100% + 9px);white-space:nowrap;font-size:11.5px;color:var(--ink);background:var(--glass);border-radius:20px;padding:5px 11px;box-shadow:0 6px 18px rgba(20,12,4,.2)}
+#gauge.up #glabel{top:auto;bottom:calc(100% + 9px)}
+#gauge.quiet #glabel{display:none}
+#menu:not(.compact){right:calc(var(--gr) + 44px)}
+
 #hint{position:fixed;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);font-size:12px;color:var(--ink);background:var(--glass);padding:8px 16px;border-radius:30px;white-space:nowrap;opacity:0;transition:opacity .5s;pointer-events:none}
 #hint.show{opacity:1}
 #hint::after{content:"↓";display:inline-block;margin-left:8px;animation:bob 1.6s ease-in-out infinite}
@@ -93,7 +111,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--violet);outline-off
 @media (min-width:901px) and (max-width:1180px){#menu.compact{top:calc(env(safe-area-inset-top,0px) + 62px)}}
 #tools button[hidden]{display:none}
 @media (max-width:900px){
-  #menu,#menu.compact{width:150px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);transform:none;gap:6px}
+  #menu:not(.compact),#menu.compact{width:150px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);transform:none;gap:6px}
   #menu button,#menu.compact button{padding:10px 12px;grid-template-columns:20px 1fr;column-gap:9px}
   #menu button svg,#menu.compact button svg{width:20px;height:20px;grid-row:auto}
   #menu button strong,#menu.compact button strong{font-size:12.5px}
@@ -118,7 +136,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--violet);outline-off
 }
 @media (max-width:359px){#brand b{display:none}}
 @media (max-width:900px){body.meet #menu{opacity:0;visibility:hidden}}
-@media (max-height:520px){#menu{gap:5px;width:170px}#menu button{padding:8px 12px}#menu button span{display:none}#card p,#card ul{display:none}#card{width:280px}}
+@media (max-width:900px) and (orientation:portrait){#gauge{top:41%;height:min(31vh,280px)}}
+@media (max-height:520px){#gauge{height:46vh}#card .how{display:none}#menu{gap:5px;width:170px}#menu button{padding:8px 12px}#menu button span{display:none}#card p,#card ul{display:none}#card{width:280px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}
 </style>
 
@@ -136,7 +155,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--violet);outline-off
 </nav>
 
 <aside id="card" aria-live="polite"></aside>
-<div id="hint">스크롤하여 둘러보기</div>
+<div id="hint">스크롤하면 전시관으로 이동합니다</div>
+<div id="gauge"><button id="gprev" type="button" aria-label="이전 위치로">▲</button><div id="gline" role="progressbar" aria-label="이동에 필요한 스크롤" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="gfill"></i><i id="gknob"></i></div><button id="gnext" type="button" aria-label="다음 위치로">▼</button><span id="glabel"></span></div>
 <div id="bubble" role="status"></div>
 <div id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mt"><canvas id="mc" width="960" height="600"></canvas><div class="txt"><h3 id="mt"></h3><p id="md"></p><button id="mx" type="button">닫기</button></div></div></div>
 <div id="loader"><b>NURITECH</b><div class="bar"><i id="prog"></i></div><small id="lmsg">가상 오피스의 문을 준비하고 있습니다</small></div>
@@ -147,6 +167,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--violet);outline-off
 /* ───────── 교체하기 쉬운 설정: 실제 사진이 준비되면 image 경로만 넣으면 됩니다 ───────── */
 const CONFIG = {
   greeting: '안녕하세요. 누리텍에 오신 것을 환영합니다.',
+  scroll: { wheel:500, touch:.38 },      // 다음 칸으로 넘어가는 데 필요한 양 (휠 px, 터치는 화면 높이 비율)
   signageImages: [],                     // 예: ['img/ad1.jpg','img/ad2.jpg'] (비워두면 자동 생성 화면)
   portfolio: [
     { c:'s', t:'주차안내시스템 연동 옥외용 DID', d:'옥외 환경 맞춤 디지털 사이니지', image:'' },
@@ -407,215 +428,102 @@ function wordmark(parent, H, mat, depth, o={}){
   const width = (x - gap) * H;
   g.userData.width = width; return g;
 }
-/* ───────── 접수 안드로이드 "누리" : 오리지널 디자인 (펄 세라믹 외장 + 네이비 유니폼) ───────── */
+/* ───────── 접수 안드로이드 "누리" : 눈·코·입이 없는 매끈한 얼굴, 외형만 사람을 닮은 오리지널 디자인 ───────── */
 const HEAD = [ // y, 반폭, 앞깊이, 뒤깊이  (머리 중심 기준, m)
-  [-.103,.001,.036,.001],[-.097,.023,.057,.02],[-.086,.041,.069,.036],[-.07,.056,.0755,.054],[-.05,.067,.079,.071],
-  [-.025,.0725,.0815,.088],[.005,.077,.083,.096],[.035,.0785,.085,.0965],[.065,.073,.078,.088],[.09,.060,.062,.07],[.108,.036,.037,.042],[.116,.001,.002,.002]];
+  [-.103,.001,.036,.001],[-.097,.023,.055,.02],[-.086,.041,.066,.036],[-.07,.056,.0735,.054],[-.05,.067,.079,.071],
+  [-.025,.0725,.0825,.088],[.005,.077,.0845,.096],[.035,.0785,.085,.0965],[.065,.073,.078,.088],[.09,.060,.062,.07],[.108,.036,.037,.042],[.116,.001,.002,.002]];
 function headProfile(y){
   let i = 0; while (i < HEAD.length-2 && y > HEAD[i+1][0]) i++;
   const a = HEAD[Math.max(i-1,0)], b = HEAD[i], c = HEAD[i+1], d = HEAD[Math.min(i+2,HEAD.length-1)];
   const t = clamp((y-b[0])/(c[0]-b[0]),0,1);
   return [1,2,3].map(k => Math.max(catmull(a[k],b[k],c[k],d[k],t), .0005));
 }
-const gauss = (x,y,sx,sy) => Math.exp(-(x*x)/(sx*sx) - (y*y)/(sy*sy));
-function faceBump(x,y){
-  let z = 0;
-  const ridge = smooth((.03-y)/.045) * (y > -.027 ? 1 : Math.exp(-Math.pow((y+.027)/.0055,2)));
-  z += .0125 * ridge * Math.exp(-Math.pow(x/(.0065 + .004*smooth((-.005-y)/.02)),2));       // 콧대와 코끝
-  z -= .0062 * (gauss(x-.031,y-.008,.017,.011) + gauss(x+.031,y-.008,.017,.011));              // 눈 자리
-  z += .0022 * (gauss(x-.03,y-.027,.022,.007) + gauss(x+.03,y-.027,.022,.007));                // 눈썹뼈
-  z += .0042 * gauss(x,y+.0425,.016,.0042) + .0036 * gauss(x,y+.0525,.014,.0042);              // 입술
-  z -= .0022 * gauss(x,y+.0475,.019,.0018);
-  z += .0045 * gauss(x,y+.087,.016,.012);                                                       // 턱끝
-  return z;
+/* 머리 표면 위의 점. a=0 이 정면, k 는 겉껍질을 띄우는 배율 */
+function headPoint(a, y, k=1){
+  const [W,Df,Db] = headProfile(y), s = Math.sin(a), c = Math.cos(a), e = 2/2.25;
+  return [ k*W*Math.sign(s)*Math.pow(Math.abs(s),e), .0085 + (y-.0085)*k, k*(c>0?Df:Db*(k>1?1.05:1))*Math.sign(c)*Math.pow(Math.abs(c),e) ];
 }
-const HN = 2.3;
-function headZ(x,y){
-  const [W,D] = headProfile(y), r = Math.min(Math.abs(x)/W,1);
-  return D*Math.pow(Math.max(1-Math.pow(r,HN),0),1/HN) + faceBump(x,y)*(1-Math.pow(r,4));
+/* 가슴 외장의 단면: [y, 반폭, 반깊이, z오프셋, 초타원 지수] */
+const TORSO = [[1.112,.072,.054,0,2],[1.128,.102,.075,.002,2],[1.16,.127,.092,.006,2.2],[1.23,.148,.108,.012,2.2],[1.28,.158,.106,.01,2.3],[1.325,.168,.092,0,2.5],[1.36,.162,.076,-.006,2.5],[1.388,.122,.06,-.008,2.2],[1.408,.062,.048,-.008,2],[1.424,.04,.038,-.008,2]];
+/* 높이 y, 각도 a 에서 가슴 외장 표면 위의 점 (off 만큼 띄움). loft 와 같은 보간을 쓴다 */
+function torsoPoint(y, a, off=0){
+  const n = TORSO.length-1;
+  const at = v => { const f = Math.min(v*n, n-1e-6), i = Math.floor(f), t = f-i;
+    return [0,1,2,3,4].map(k => catmull(TORSO[Math.max(i-1,0)][k], TORSO[i][k], TORSO[i+1][k], TORSO[Math.min(i+2,n)][k], t)); };
+  let lo = 0, hi = 1; for (let i=0;i<22;i++){ const m = (lo+hi)/2; if (at(m)[0] < y) lo = m; else hi = m; }
+  const r = at(lo), s = Math.sin(a), c = Math.cos(a), e = 2/r[4];
+  return [ (r[1]+off)*Math.sign(s)*Math.pow(Math.abs(s),e), y, r[3] + (r[2]+off)*Math.sign(c)*Math.pow(Math.abs(c),e) ];
 }
-const faceUV = (x,y) => [(x+.1)/.2, (y+.13)/.26];
-
-function faceCanvas(){
-  return canvas(800,1040,(x,w,h)=>{
-    const X = v => (v+.1)*4000, Y = v => (.13-v)*4000;
-    x.fillStyle = '#efe3dc'; x.fillRect(0,0,w,h);
-    for (const s of [-1,1]){
-      blob(x,X(s*.043),Y(-.022),88,'226,128,128',.26);                      // 볼
-      blob(x,X(s*.031),Y(.017),74,'150,105,128',.24);                        // 눈두덩
-      x.lineCap = 'round';
-      for (let i=0;i<46;i++){                                                // 눈썹 결
-        const t = i/45, bx = s*lerp(.0135,.0515,t), by = .0272 + .0048*Math.sin(t*PI*.84) - .0022*t;
-        x.strokeStyle = `rgba(86,62,62,${.26*(1-t*.55)})`; x.lineWidth = lerp(5.5,2,t);
-        x.beginPath(); x.moveTo(X(bx),Y(by-.0012)); x.lineTo(X(bx+s*.0036),Y(by+.001)); x.stroke();
-      }
-      blob(x,X(s*.0095),Y(-.017),30,'165,112,104',.16);
-      blob(x,X(s*.0062),Y(-.0305),8,'120,70,70',.42);
-    }
-    blob(x,X(0),Y(-.036),24,'150,100,100',.14);
-    const lip = (fill, pts) => { x.fillStyle = fill; x.beginPath(); x.moveTo(X(pts[0][0]),Y(pts[0][1])); for (let i=1;i<pts.length;i+=2) x.quadraticCurveTo(X(pts[i][0]),Y(pts[i][1]),X(pts[i+1][0]),Y(pts[i+1][1])); x.fill(); };
-    x.save(); x.shadowColor = 'rgba(190,90,100,.55)'; x.shadowBlur = 7;
-    lip('#bf6c73', [[-.0194,-.0442],[-.0105,-.0388],[-.0042,-.0396],[0,-.0426],[.0042,-.0396],[.0105,-.0388],[.0194,-.0442],[0,-.0492],[-.0194,-.0442]]);
-    lip('#cf7f82', [[-.0188,-.0447],[0,-.0504],[.0188,-.0447],[0,-.0648],[-.0188,-.0447]]);
-    x.restore();
-    blob(x,X(0),Y(-.0522),20,'255,235,230',.35);
-    x.strokeStyle = 'rgba(112,48,56,.8)'; x.lineWidth = 2.6; x.beginPath(); x.moveTo(X(-.0198),Y(-.0438)); x.quadraticCurveTo(X(-.009),Y(-.0498),X(0),Y(-.0486)); x.quadraticCurveTo(X(.009),Y(-.0498),X(.0198),Y(-.0438)); x.stroke();
-    // 안드로이드임을 알려주는 섬세한 황동 분할선
-    for (const s of [-1,1]){
-      x.strokeStyle = 'rgba(150,118,72,.55)'; x.lineWidth = 2.4; x.beginPath();
-      x.moveTo(X(s*.066),Y(.012)); x.bezierCurveTo(X(s*.060),Y(-.03),X(s*.046),Y(-.064),X(s*.017),Y(-.092)); x.stroke();
-      x.fillStyle = 'rgba(106,75,255,.75)'; x.beginPath(); x.arc(X(s*.0605),Y(-.017),3.4,0,TAU); x.fill();
-    }
-  });
-}
-function eyeCanvas(open){
-  return canvas(512,320,(x)=>{
-    x.lineCap = 'round';
-    const outline = () => { x.beginPath(); x.moveTo(56,172); x.bezierCurveTo(130,64,360,56,462,150); x.bezierCurveTo(372,258,160,264,56,172); x.closePath(); };
-    if (open){
-      x.save(); outline(); x.clip();
-      x.fillStyle = '#f3efec'; x.fillRect(0,0,512,320);
-      const g = x.createRadialGradient(256,162,10,256,162,88); g.addColorStop(0,'#2a1c55'); g.addColorStop(.45,'#5b46c8'); g.addColorStop(.8,'#7fb4e8'); g.addColorStop(1,'#2a2050');
-      x.fillStyle = g; x.beginPath(); x.arc(256,160,86,0,TAU); x.fill();
-      x.strokeStyle = 'rgba(210,235,255,.4)'; x.lineWidth = 2;
-      for (let i=0;i<40;i++){ const a = i/40*TAU; x.beginPath(); x.moveTo(256+Math.cos(a)*38,160+Math.sin(a)*38); x.lineTo(256+Math.cos(a+.05)*76,160+Math.sin(a+.05)*76); x.stroke(); }
-      x.fillStyle = '#100a24'; x.beginPath(); x.arc(256,160,34,0,TAU); x.fill();
-      x.fillStyle = '#fff'; x.beginPath(); x.arc(286,128,17,0,TAU); x.fill(); x.beginPath(); x.arc(226,190,8,0,TAU); x.fill();
-      x.fillStyle = lin(x,0,80,0,170,['rgba(50,30,40,.5)','rgba(50,30,40,0)']); x.fillRect(0,60,512,120);
-      x.restore();
-      x.strokeStyle = '#2b1c22'; x.lineWidth = 19; x.beginPath(); x.moveTo(52,172); x.bezierCurveTo(130,62,360,52,466,148); x.stroke();
-      x.lineWidth = 7; for (let i=0;i<6;i++){ const bx = 380+i*17, by = 96+i*11; x.beginPath(); x.moveTo(bx,by); x.lineTo(bx+30,by-22+i*2); x.stroke(); }
-      x.strokeStyle = 'rgba(100,66,70,.65)'; x.lineWidth = 5; x.beginPath(); x.moveTo(462,152); x.bezierCurveTo(372,260,160,266,58,174); x.stroke();
-      x.strokeStyle = 'rgba(140,96,100,.5)'; x.lineWidth = 6; x.beginPath(); x.moveTo(90,106); x.bezierCurveTo(170,40,340,34,440,96); x.stroke();
-    } else {
-      x.strokeStyle = '#2b1c22'; x.lineWidth = 15; x.beginPath(); x.moveTo(56,160); x.bezierCurveTo(150,236,360,240,462,150); x.stroke();
-      x.lineWidth = 6; for (let i=0;i<7;i++){ const bx = 150+i*45, by = 206+Math.sin(i/6*PI)*17 - (i>4?(i-4)*13:0); x.beginPath(); x.moveTo(bx,by); x.lineTo(bx+8+i*2,by+24); x.stroke(); }
-    }
-  });
-}
-function jacketCanvas(){
-  return canvas(1024,1024,(x,w,h)=>{
-    x.drawImage(fabricCanvas('#211d42'),0,0,w,h); x.fillStyle = 'rgba(33,29,66,.55)'; x.fillRect(0,0,w,h);
-    const apex = 590, top = 80;
-    x.save(); x.globalCompositeOperation = 'destination-out';
-    const vee = () => { x.beginPath(); x.moveTo(512-top,-4); x.quadraticCurveTo(512-52,330,512,apex); x.quadraticCurveTo(512+52,330,512+top,-4); };
-    vee(); x.closePath(); x.fill(); x.restore();
-    x.lineCap = 'round';
-    for (const s of [-1,1]){
-      x.strokeStyle = '#2f2a58'; x.lineWidth = 30; x.beginPath(); x.moveTo(512+s*(top+34),0); x.quadraticCurveTo(512+s*(84),320,512+s*10,apex+20); x.stroke();
-      x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 3; x.beginPath(); x.moveTo(512+s*150,60); x.bezierCurveTo(512+s*190,380,512+s*110,760,512+s*140,1024); x.stroke();
-    }
-    vee(); x.strokeStyle = '#c9a56a'; x.lineWidth = 15; x.lineJoin = 'round'; x.stroke();   // 깃 가장자리의 황동 파이핑
-    x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = 4; x.beginPath(); x.moveTo(512,apex+12); x.lineTo(512,1024); x.stroke();
-    for (const py of [680,790,900]){ x.fillStyle = '#d8b878'; x.beginPath(); x.arc(534,py,11,0,TAU); x.fill(); x.fillStyle = '#8a6a38'; x.beginPath(); x.arc(534,py,4,0,TAU); x.fill(); }
-    x.fillStyle = '#c9a56a'; x.fillRect(0,1008,1024,8);
-  });
-}
-function pearlCanvas(){
-  return canvas(1024,1024,x=>{
-    x.fillStyle = '#eeeae6'; x.fillRect(0,0,1024,1024);
-    x.strokeStyle = 'rgba(70,64,82,.35)'; x.lineWidth = 3;
-    for (const s of [-1,1]){ x.beginPath(); x.moveTo(512+s*34,0); x.bezierCurveTo(512+s*60,180,512+s*20,300,512,430); x.stroke(); }
-    x.beginPath(); x.moveTo(0,250); x.lineTo(1024,250); x.moveTo(300,0); x.lineTo(330,1024); x.moveTo(724,0); x.lineTo(694,1024); x.stroke();
-  });
-}
-function hairCanvas(){
-  return canvas(512,512,x=>{
-    x.fillStyle = '#17131f'; x.fillRect(0,0,512,512);
-    for (let i=0;i<1500;i++){
-      const px = rnd(512); x.strokeStyle = rnd()<.7 ? `rgba(120,100,150,${rnd(.04,.2)})` : `rgba(0,0,0,${rnd(.2,.5)})`; x.lineWidth = rnd(.5,2.2);
-      x.beginPath(); x.moveTo(px,rnd(-80,300)); x.quadraticCurveTo(px+rnd(-14,14),300,px+rnd(-22,22),rnd(300,600)); x.stroke();
-    }
-    x.fillStyle = lin(x,0,0,0,512,['rgba(0,0,0,0)','rgba(190,165,235,.2)','rgba(0,0,0,0)','rgba(0,0,0,.15)']); x.fillRect(0,0,512,512);
-  });
+function seam(parent, fn, n, radius, mat){
+  const pts = []; for (let i=0;i<=n;i++){ const p = fn(i/n); pts.push(V3(p[0],p[1],p[2])); }
+  return mesh(parent, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n*2, radius, 8, false), mat);
 }
 
 function buildAndroid(){
   const root = new THREE.Group();
-  const pearl = phy({ color:'#f1ede9', roughness:.24, metalness:.05, clearcoat:1, clearcoatRoughness:.12, iridescence:.28, iridescenceIOR:1.35 });
-  const pearlMap = phy({ map:tex(pearlCanvas()), roughness:.24, metalness:.05, clearcoat:1, clearcoatRoughness:.12, iridescence:.28 });
-  const skin = phy({ map:tex(faceCanvas()), roughness:.42, clearcoat:.45, clearcoatRoughness:.25, sheen:.35, sheenColor:new THREE.Color('#ffd9d0') });
-  const navy = phy({ map:tex(fabricCanvas('#211d42'),3,3), roughness:.82, sheen:.7, sheenColor:new THREE.Color('#7466c4'), sheenRoughness:.5 });
-  const jacket = phy({ map:tex(jacketCanvas()), roughness:.8, sheen:.7, sheenColor:new THREE.Color('#7466c4'), sheenRoughness:.5, alphaTest:.5, side:THREE.DoubleSide });
-  const gold = std({ color:'#cfae74', metalness:1, roughness:.26 });
-  const dark = std({ color:'#24212c', metalness:.75, roughness:.34 });
-  const silk = phy({ color:'#6a4bff', roughness:.35, sheen:1, sheenColor:new THREE.Color('#d5c8ff'), side:THREE.DoubleSide });
-  const hair = phy({ map:tex(hairCanvas(),2,1), roughness:.36, clearcoat:.6, clearcoatRoughness:.3, side:THREE.DoubleSide });
-  const light = glowMat('#a996ff', 1.5);
+  const shell = phy({ color:'#e8ddcf', roughness:.2, metalness:.2, clearcoat:1, clearcoatRoughness:.08 });
+  const face  = phy({ color:'#eee4d8', roughness:.13, metalness:.14, clearcoat:1, clearcoatRoughness:.05, iridescence:.22, iridescenceIOR:1.35 });
+  const navy  = phy({ color:'#221d45', roughness:.22, metalness:.45, clearcoat:1, clearcoatRoughness:.08 });
+  const gold  = std({ color:'#cfae74', metalness:1, roughness:.26 });
+  const dark  = std({ color:'#2a2732', metalness:.75, roughness:.34 });
+  const light = glowMat('#a996ff', 1.4);
+  const ring = (parent, y, w, d, t, mat, z=0) => { const m = mesh(parent, new THREE.TorusGeometry(w,t,10,56), mat, 0,y,z); m.rotation.x = PI/2; m.scale.set(1, d/w, 1); return m; };
 
-  /* 하반신 */
-  mesh(root, loft([[.5,.098,.076],[.55,.1,.078],[.72,.118,.092],[.86,.148,.108,0,2.3],[.93,.138,.1],[1.0,.112,.084]]), navy);
+  /* 하반신: 무릎까지 이어지는 네이비 외장과 다리 */
+  mesh(root, loft([[.54,.09,.07],[.56,.095,.074],[.66,.103,.081],[.78,.122,.093,0,2.2],[.87,.138,.101,0,2.3],[.93,.13,.094],[.985,.094,.071]]), navy);
+  mesh(root, new THREE.CylinderGeometry(.093,.093,.004,56), dark, 0,.983,0).scale.set(1,1,.755);   // 골반 윗면 마감
+  ring(root, .985, .095, .072, .004, gold); ring(root, .552, .095, .075, .003, gold);
+  seam(root, t => [0, lerp(.56,.975,t), (t => t < .58 ? lerp(.0755,.1015,t/.58) : t < .78 ? lerp(.1015,.0955,(t-.58)/.2) : lerp(.0955,.0735,(t-.78)/.22))(t) + .0006], 20, .0009, gold);
   for (const s of [-1,1]){
-    limb(root, V3(s*.055,.58,0), V3(s*.05,.31,.005), [.052,.043,.032], pearl);
-    ball(root, .031, dark, s*.05,.31,.005);
-    limb(root, V3(s*.05,.30,.005), V3(s*.048,.07,0), [.032,.037,.022], pearl);
-    ball(root, .04, dark, s*.048,.035,.03, .9,.7,1.7);
+    ball(root, .033, dark, s*.052,.505,.004);
+    limb(root, V3(s*.054,.485,.004), V3(s*.048,.09,0), [.034,.042,.021], shell);
+    ball(root, .025, dark, s*.048,.075,0);
+    ball(root, .04, navy, s*.048,.035,.03, .9,.7,1.7);
   }
   /* 상반신: 허리 관절을 축으로 숙인다 */
   const waist = new THREE.Group(); waist.position.y = 1.0; root.add(waist);
   const up = new THREE.Group(); up.position.y = -1.0; waist.add(up);
-  const torso = [[.975,.108,.082,0],[1.03,.103,.078,0],[1.09,.108,.082,.002],[1.16,.127,.092,.006,2.2],[1.23,.148,.108,.012,2.2],[1.28,.158,.106,.01,2.3],[1.325,.168,.092,0,2.5],[1.36,.162,.076,-.006,2.5],[1.388,.122,.06,-.008,2.2],[1.408,.062,.048,-.008],[1.424,.04,.038,-.008]];
-  mesh(up, loft(torso), pearlMap);
-  const jk = torso.filter(r=>r[0]<1.39).map(r=>[r[0], r[1]+.0045, r[2]+.0045, r[3], r[4]||2]);
-  jk.push([1.396,.108,.063,-.008,2.2]);
-  mesh(up, loft(jk, 72, 8), jacket);
-  mesh(up, new THREE.TorusGeometry(.106,.0045,10,48), gold, 0,.986,0).rotation.x = PI/2;
-  up.children[up.children.length-1].scale.set(1.07,.82,1);
-  const badge = canvas(512,170,x=>{ rrect(x,4,4,504,162,26,lin(x,0,0,0,170,['#f4e3bd','#c29d5f','#e8d2a2'])); text(x,'NURI',256,62,66,'#241d38',{f:F_EN,w:600,sp:12}); text(x,'안내 리셉션',256,126,36,'#4a3d55',{w:500}); });
-  const bm = plane(up, .062,.0206, std({ map:tex(badge), metalness:.45, roughness:.32 }), .082,1.262,.119, -.06,.46,0);
-  bm.renderOrder = 1;
-  /* 실크 스카프 */
-  mesh(up, new THREE.TorusGeometry(.0405,.0068,14,48), silk, 0,1.42,-.007).rotation.x = PI/2 + .16;
-  ball(up, .017, silk, 0,1.402,.047, 1.15,.9,.8);
-  for (const s of [-1,1]) mesh(up, surf(8,12,(u,v)=>{ const t = 1-v, wdt = .007 + .018*t; return [ s*(.004 + t*.027) + (u-.5)*wdt*2, 1.398 - t*(.07 + (s>0?.012:0)) , .056 + .052*Math.sin(t*PI*.62) + Math.sin(u*PI*3)*.0022 ]; }), silk);
-
-  /* 목 */
-  const neck = new THREE.Group(); neck.position.set(0,1.425,-.008); waist.add(neck); neck.position.y -= 1.0;
-  mesh(neck, loft([[-.03,.038,.036],[.01,.031,.03],[.05,.031,.031],[.085,.037,.037]], 40), pearl);
-  for (const y of [.022,.046]) mesh(neck, new THREE.TorusGeometry(.0316,.0022,8,40), dark, 0,y,0).rotation.x = PI/2;
-  mesh(neck, new THREE.TorusGeometry(.0325,.0011,8,40), light, 0,.034,0).rotation.x = PI/2;
-
-  /* 머리 */
-  const head = new THREE.Group(); head.position.set(0,.152,.008); neck.add(head);
-  const hg = surf(128, 110, (u,v) => {
-    const y = .0085 - .111*Math.cos(v*PI), [W,Df,Db] = headProfile(y), a = (u-.5)*TAU, s = Math.sin(a), c = Math.cos(a), e = 2/HN;
-    const px = W*Math.sign(s)*Math.pow(Math.abs(s),e);
-    let pz = (c>0?Df:Db)*Math.sign(c)*Math.pow(Math.abs(c),e);
-    if (c>0) pz += faceBump(px,y) * (1-Math.pow(Math.min(Math.abs(px)/W,1),4));
-    const t = faceUV(px,y);
-    return [px,y,pz,t[0],t[1]];
-  }, true);
-  mesh(head, hg, skin);
-  const eyeOpen = tex(eyeCanvas(true)), eyeShut = tex(eyeCanvas(false));
-  const eyeMats = [];
+  /* 드러난 허리 관절 */
+  mesh(up, loft([[.975,.08,.06],[1.015,.062,.048],[1.075,.06,.046],[1.12,.07,.052]]), dark);
+  ring(up, 1.012, .066, .051, .006, dark); ring(up, 1.042, .064, .05, .0065, dark); ring(up, 1.074, .064, .05, .006, dark);
+  ring(up, 1.027, .062, .048, .0016, light);
+  /* 가슴 외장 */
+  mesh(up, loft(TORSO, 72, 8), navy);
+  ring(up, 1.114, .074, .056, .0035, gold);
+  const vee = y => .08 + .46*smooth((y-1.17)/.2);   // 가슴 중앙의 좁은 패널 반각
+  mesh(up, surf(32, 40, (u,v) => { const y = lerp(1.17,1.368,v); return torsoPoint(y, (u-.5)*2*vee(y), .0024); }), shell);
+  seam(up, t => torsoPoint(1.368, (t-.5)*2*vee(1.368), .0034), 28, .0017, gold);
+  seam(up, t => torsoPoint(1.17, (t-.5)*2*vee(1.17), .0034), 6, .0017, gold);
   for (const s of [-1,1]){
-    const m = std({ map:eyeOpen, emissiveMap:eyeOpen, emissive:new THREE.Color('#ffffff'), emissiveIntensity:.13, transparent:true, alphaTest:.04, roughness:.12, metalness:0, polygonOffset:true, polygonOffsetFactor:-2 });
-    eyeMats.push(m);
-    mesh(head, surf(24,16,(u,v)=>{ const x = s*.0305 + (u-.5)*.0405, y = .0075 + (v-.5)*.027; return [x,y,headZ(x,y)+.0011, s>0?u:1-u, v]; }), m);
+    seam(up, t => { const y = lerp(1.17,1.368,t); return torsoPoint(y, s*vee(y), .0034); }, 40, .0017, gold);
+    seam(up, t => torsoPoint(lerp(1.128,1.34,t), s*lerp(.5,1.3,t*t), .0014), 28, .0011, gold);
   }
-  /* 단발 헤어 셸: 옆으로 흐르는 앞머리 */
-  const hairEdge = a => { const f = .066 + .017*Math.sin(a*1.55) - .004*Math.cos(a*7)*.5, side = -.083 + .012*smooth((Math.abs(a)-2.2)/.8); return lerp(f, side, smooth((Math.abs(a)-.82)/.5)); };
-  const hairAt = (a, y, off) => {
-    let W, Df, Db;
-    if (y >= .04){ const k = Math.sqrt(Math.max(1 - Math.pow((y-.04)/.0845,2), 0)); W = .0915*k; Df = .099*k; Db = .113*k; }
-    else { const d = smooth((.04-y)/.09), curl = 1 - .16*smooth((-.045-y)/.04); W = lerp(.0915,.093,d)*curl; Df = lerp(.099,.082,d)*curl; Db = lerp(.113,.098,d)*curl; }
-    const s = Math.sin(a), c = Math.cos(a), e = .9;
-    return [(W+off)*Math.sign(s)*Math.pow(Math.abs(s),e), y, ((c>0?Df:Db)+off)*Math.sign(c)*Math.pow(Math.abs(c),e) - .002];
-  };
-  mesh(head, surf(120, 48, (u,v) => {
-    const a = (u-.5)*TAU, e = hairEdge(a), y = e + (.1244-e)*Math.sin(v*PI/2);
-    const strand = (Math.sin(a*38)*.0007 + Math.sin(a*13+1)*.0011) * (1-v);
-    const p = hairAt(a, y, strand); return [p[0],p[1],p[2], u, v];
-  }, true), hair);
-  ball(head, .043, hair, 0,-.028,-.112, 1.15,.9,.82);
-  mesh(head, new THREE.TorusGeometry(.03,.0028,10,40), gold, 0,-.016,-.127).rotation.x = .35;
-  /* 헤어 위 황동 핀과 인이어 통신기 */
-  const pin = []; for (let i=0;i<=20;i++){ const a = lerp(.62,1.38,i/20), y = lerp(.083,.05,i/20); const p = hairAt(a,y,.0022); pin.push(V3(p[0],p[1],p[2])); }
-  mesh(head, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pin), 40, .0016, 8, false), gold);
+  seam(up, t => torsoPoint(lerp(1.215,1.33,t), 0, .004), 16, .0019, light);
+  const badge = canvas(512,170,x=>{ rrect(x,4,4,504,162,26,lin(x,0,0,0,170,['#f4e3bd','#c29d5f','#e8d2a2'])); text(x,'NURI',256,62,66,'#241d38',{f:F_EN,w:600,sp:12}); text(x,'안내 리셉션',256,126,36,'#4a3d55',{w:500}); });
+  const bp = torsoPoint(1.262, .72, .006);
+  plane(up, .058,.0193, std({ map:tex(badge), metalness:.45, roughness:.32 }), bp[0],bp[1],bp[2], 0,.55,0).renderOrder = 1;
+
+  /* 목: 관절이 보이는 기계식 목 */
+  ring(up, 1.425, .041, .039, .006, shell, -.008);
+  const neck = new THREE.Group(); neck.position.set(0,.425,-.008); waist.add(neck);
+  mesh(neck, loft([[-.02,.03,.029],[.015,.025,.025],[.055,.025,.025],[.085,.031,.031]], 40), dark);
+  for (const y of [.012,.032,.052]) ring(neck, y, .0268, .0268, .0028, gold);
+
+  /* 머리: 이목구비 없는 얼굴 + 뒤를 감싸는 네이비 셸 */
+  const head = new THREE.Group(); head.position.set(0,.152,.008); neck.add(head);
+  mesh(head, surf(112, 96, (u,v) => headPoint((u-.5)*TAU, .0085 - .111*Math.cos(v*PI)*(Math.cos(v*PI) > 0 ? 1.005 : .968)), true), face);
+  const K = 1.05, open = y => y >= .088 ? 0 : 1.28*Math.sqrt(Math.max(1 - Math.pow((y+.008)/.096,2), 0));
+  mesh(head, surf(96, 64, (u,v) => {
+    const low = lerp(-.042, -.074, Math.sin(u*PI)), y = lerp(low, .116, v), A = open(y);
+    return headPoint(A + u*(TAU - 2*A), y, K);
+  }), navy);
+  seam(head, t => { const s = t < .5 ? 1 : -1, q = 1 - Math.abs(t*2-1), y = lerp(-.042, .088, Math.sin(q*PI/2)); return headPoint(s*open(y), y, K+.004); }, 72, .0018, gold);
+  seam(head, t => { const y = lerp(-.042,-.074,Math.sin(t*PI)), A = open(y); return headPoint(A + t*(TAU-2*A), y, K+.003); }, 72, .0017, gold);
   for (const s of [-1,1]){
-    ball(head, .0105, pearl, s*.0935,-.017,.006, .5,1.25,1);
-    ball(head, .0034, light, s*.0993,-.02,.01);
-    ball(head, .0042, gold, s*.092,-.04,.012);
+    const x = headPoint(s*PI/2, -.006, K)[0];
+    mesh(head, new THREE.CylinderGeometry(.019,.019,.007,36), gold, x+s*.001,-.006,-.004).rotation.z = PI/2;
+    mesh(head, new THREE.CylinderGeometry(.0135,.0135,.009,36), navy, x+s*.003,-.006,-.004).rotation.z = PI/2;
+    ball(head, .0032, light, x+s*.008,-.006,-.004, .5,1,1);
   }
 
   /* 팔과 손: 두 손을 앞에 모은 응대 자세 */
@@ -624,35 +532,35 @@ function buildAndroid(){
     const ya = dir.clone().normalize(), za = V3(s*.12,.45,1); za.sub(ya.clone().multiplyScalar(za.dot(ya))).normalize();
     const xa = ya.clone().cross(za);
     g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xa,ya,za));
-    ball(g, .024, pearl, 0,.029,0, .98,1.34,.48);
+    ball(g, .024, shell, 0,.029,0, .98,1.34,.48);
     [-.0165,-.0055,.0055,.0165].forEach((fx,i)=>{
       const len = [.9,1.05,1.0,.82][i];
       const p0 = V3(fx,.052,0), p1 = V3(fx*1.04,.052+.025*len,-.001), p2 = V3(fx*1.06,.052+.043*len,-.007), p3 = V3(fx*1.07,.052+.056*len,-.015);
-      limb(g,p0,p1,[.0057,.0052],pearl); ball(g,.0046,dark,p1.x,p1.y,p1.z);
-      limb(g,p1,p2,[.005,.0045],pearl); ball(g,.0039,dark,p2.x,p2.y,p2.z);
-      limb(g,p2,p3,[.0043,.0033],pearl);
+      limb(g,p0,p1,[.0057,.0052],shell); ball(g,.0046,dark,p1.x,p1.y,p1.z);
+      limb(g,p1,p2,[.005,.0045],shell); ball(g,.0039,dark,p2.x,p2.y,p2.z);
+      limb(g,p2,p3,[.0043,.0033],shell);
     });
     const tx = -Math.sign(xa.y || 1) * -.019;
-    limb(g, V3(tx*.9,.016,-.004), V3(tx*1.45,.043,-.012), [.0085,.0062], pearl);
-    limb(g, V3(tx*1.45,.043,-.012), V3(tx*1.5,.064,-.018), [.006,.0042], pearl);
+    limb(g, V3(tx*.9,.016,-.004), V3(tx*1.45,.043,-.012), [.0085,.0062], shell);
+    limb(g, V3(tx*1.45,.043,-.012), V3(tx*1.5,.064,-.018), [.006,.0042], shell);
     mesh(g, new THREE.TorusGeometry(.017,.0028,10,32), gold, 0,.001,0).rotation.x = PI/2;
   };
   for (const s of [-1,1]){
-    const sh = V3(s*.176,1.335,-.008), el = V3(s*.208,1.12,.012), wr = V3(s*.07, s>0?1.032:1.012, s>0?.15:.137);
-    ball(up, .05, navy, sh.x,sh.y-.004,sh.z, .96,1.06,.98);
-    mesh(up, new THREE.TorusGeometry(.043,.0022,8,40,PI), gold, s*.19,1.34,-.008).rotation.set(0, PI/2, 0);
-    limb(up, sh, el, [.045,.04,.034], navy);
-    ball(up, .03, dark, el.x,el.y,el.z);
-    ball(up, .011, gold, el.x + s*.027, el.y, el.z);
+    const sh = V3(s*.18,1.335,-.008), el = V3(s*.208,1.12,.012), wr = V3(s*.07, s>0?1.032:1.012, s>0?.15:.137);
+    ball(up, .034, dark, s*.162,1.33,-.008);
+    ball(up, .042, shell, sh.x+s*.002,sh.y,sh.z, .92,1.12,.96);
+    ring(up, sh.y-.032, .0335, .0335, .0022, gold, sh.z).position.x = sh.x;
+    limb(up, V3(sh.x,1.3,sh.z), V3(el.x,1.15,el.z), [.032,.031,.025], navy);
+    ball(up, .027, dark, el.x,el.y,el.z);
+    ball(up, .0095, gold, el.x + s*.024, el.y, el.z);
     const dir = wr.clone().sub(el).normalize();
-    limb(up, el.clone().addScaledVector(dir,.022), wr, [.029,.034,.027,.0175], pearl);
-    limb(up, el.clone().addScaledVector(dir,.008), el.clone().addScaledVector(dir,.05), [.0365,.0368], navy);
+    limb(up, el.clone().addScaledVector(dir,.032), wr.clone().addScaledVector(dir,-.006), [.027,.032,.024,.0155], shell);
     hand(wr, V3(-s*.93,-.26,.12), s);
   }
   root.traverse(o => { if (o.isMesh){ o.castShadow = true; o.userData.act = 'greet'; clickables.push(o); } });
 
-  /* 동작: 호흡, 눈 깜빡임, 시선, 인사 */
-  const A = { root, head, bowT:-1, blink:2.5, lookX:0, lookY:0,
+  /* 동작: 호흡, 시선(고개), 인사, 인사할 때 밝아지는 빛 */
+  const A = { root, head, bowT:-1, lookX:0, lookY:0,
     bow(){ if (this.bowT < 0) this.bowT = 0; },
     update(dt, t, mx, my){
       let b = 0;
@@ -665,11 +573,9 @@ function buildAndroid(){
       waist.scale.y = 1 + Math.sin(t*1.5)*.0025;
       this.lookX += (mx - this.lookX)*Math.min(dt*3,1); this.lookY += (my - this.lookY)*Math.min(dt*3,1);
       neck.rotation.x = b*.17 + this.lookY*.06*(1-b);
-      neck.rotation.y = this.lookX*.2*(1-b);
-      head.rotation.z = -.045 + Math.sin(t*.42)*.012;
-      this.blink -= dt; if (this.blink < -.13) this.blink = rnd(2.2,5.4);
-      const shut = this.blink < 0 || b > .82;
-      for (const m of eyeMats){ const want = shut ? eyeShut : eyeOpen; if (m.map !== want){ m.map = want; m.emissiveMap = want; } }
+      neck.rotation.y = this.lookX*.24*(1-b);
+      head.rotation.z = -.04 + Math.sin(t*.42)*.014;
+      light.color.set('#a996ff').multiplyScalar(1.2 + .25*Math.sin(t*1.8) + b*.9);
     } };
   return A;
 }
@@ -875,6 +781,15 @@ function buildEntrance(g){
   B.box(3.1,.015,.02, M.warm, 0,3.12,9.64);
   B.box(3.4,.006,.55, M.brass, 0,.003,9.5);
   B.flush(g);
+  /* 유리문 밖 풍경 (안에서 뒤돌아 볼 때) */
+  const out = canvas(1536,288,(x,W,H)=>{
+    x.fillStyle = lin(x,0,0,0,H,['#9cc4e6','#dcebf3','#f6ead8']); x.fillRect(0,0,W,H);
+    for (let i=0;i<46;i++){ const w = rnd(26,70), h = rnd(50,150), px = i*W/46; x.fillStyle = `rgba(${110+rnd(0,40)|0},${135+rnd(0,40)|0},${165+rnd(0,35)|0},.55)`; x.fillRect(px,H*.76-h,w,h); }
+    for (let i=0;i<150;i++) blob(x, rnd(0,W), H*.78+rnd(-14,10), rnd(18,40), `${60+rnd(0,40)|0},${105+rnd(0,45)|0},${60+rnd(0,25)|0}`, .95);
+    x.fillStyle = lin(x,0,H*.8,0,H,['#c9bca6','#a89b86']); x.fillRect(0,H*.8,W,H*.2);
+  });
+  const om = basic({ map:tex(out) }); om.toneMapped = false;
+  plane(g, 24,4.5, om, 0,2.2,16.9, 0,PI,0);
   const w = wordmark(g, .25, M.brass, .03, { emblem:M.violetMetal }); w.position.set(-w.userData.width/2, 3.5, 9.635);
   label(g, 2.4,.18, (x,W,H)=>text(x,'주식회사 누리텍',W/2,H/2,H*.56,'#d9c7a2',{sp:H*.35}), 0,3.31,9.63);
   for (const s of [-1,1]) decal(g, 1.8,3.8, additive('#ffc488',.22,washTex), s*2.5,2.1,9.69, 0);
@@ -1256,7 +1171,15 @@ function buildPartitions(g){
   for (const x of [-10.4,-5.4]){ B.box(.06,3.25,.28, M.brass, x,1.625,-24.8); }
   B.box(5.06,.06,.28, M.brass, -7.9,3.25,-24.8);
   /* 복도: 바닥 유도선과 빛 패널 */
-  for (const z of [-6.4,-9.0,-11.6,-14.2]){ B.box(.025,2.6,.5, M.cool, 6.95,1.7,z); decal(g,1.8,3.2, additive('#8d76ff',.2), 6.94,1.7,z, 0,-PI/2); }
+  for (const z of [-6.4,-9.0,-11.6,-14.2]){ B.box(.025,2.6,.05, M.cool, 6.95,1.7,z); decal(g,1.1,3.2, additive('#8d76ff',.2), 6.94,1.7,z, 0,-PI/2); }
+  /* 둘러볼 때 보이는 벽면 액자 */
+  const art = (i,x,z,ry) => { const f = new THREE.Group(); f.position.set(x,1.72,z); f.rotation.y = ry; g.add(f);
+    const m = basic({ map:tex(poster(i)) }); m.toneMapped = false;
+    mesh(f, new THREE.BoxGeometry(1.66,.98,.05), M.brass, 0,0,.012); plane(f, 1.6,.92, m, 0,0,.045);
+    decal(f, 2.6,1.9, additive('#8d76ff',.14), 0,0,.02, 0,0); };
+  [-7.7,-10.3,-12.9].forEach((z,i)=>art(i, 6.96,z,-PI/2));
+  [-19.4,-22.4,-25.4].forEach((z,i)=>art(i+3, 6.96,z,-PI/2));
+  [-6.3,-8.7].forEach((x,i)=>art(i+6, x,-15.72,PI));
   B.box(.03,.02,10.6, M.warm, 6.93,.08,-9.8);
   B.flush(g);
   const sign = (en,kr,x,y,z,ry) => label(g, 3.4,.6,(c2,W,H)=>{ text(c2,en,W/2,H*.36,H*.36,'#f1ddb0',{f:F_EN,w:400,sp:H*.14}); text(c2,kr,W/2,H*.76,H*.22,'#d8d0ee',{sp:H*.04}); }, x,y,z, ry);
@@ -1358,8 +1281,7 @@ function renderMirror(){
   floorFx.visible = true; reflectHidden.forEach((o,i)=>o.visible=vis[i]);
 }
 
-/* ───────── 동선: 스크롤 값 u → 카메라 위치 ───────── */
-const T = 8.65, HOLD = [[0,.25],[1.25,2.35],[3.35,4.45],[5.45,6.55],[7.55,8.65]], STOP = [0,1.8,3.9,6.0,8.1];
+/* ───────── 동선: 위치 값 s (0 로비 ~ 4 포트폴리오, 이동 중에는 소수) → 카메라 ───────── */
 const lobbyZ = () => innerWidth < innerHeight ? 4.2 : 3.2;
 const PATHS = [
   [[0,3.2,0],[2.4,2.15,-28],[4.75,.5,-20],[5.45,-3.0,0],[5.4,-6.8,6],[4.55,-9.3,55],[3.0,-10,90]],
@@ -1372,24 +1294,11 @@ function samplePath(path, k){
   const t = clamp((s-len[i])/(len[i+1]-len[i]),0,1), p0 = pts[Math.max(i-1,0)], p1 = pts[i], p2 = pts[i+1], p3 = pts[Math.min(i+2,pts.length-1)];
   return [catmull(p0[0],p1[0],p2[0],p3[0],t), catmull(p0[1],p1[1],p2[1],p3[1],t), catmull(p0[2],p1[2],p2[2],p3[2],t)*DEG];
 }
-function pose(u){
-  const portrait = innerWidth < innerHeight;
-  for (let i=0;i<5;i++){
-    const [a,b] = HOLD[i];
-    if (u <= b+1e-6){
-      if (u >= a){
-        const k = (u-a)/(b-a);
-        if (i === 0) return { x:0, z:lobbyZ(), yaw:0, zf:0, walk:0 };
-        const base = PATHS[i-1].pts[PATHS[i-1].pts.length-1], yaw = base[2]*DEG;
-        const sw = Math.sin(TAU*k), amp = portrait ? .5 : .2, fwd = .75*Math.pow(Math.sin(PI*k),2);
-        return { x:base[0]-Math.sin(yaw)*fwd, z:base[1]-Math.cos(yaw)*fwd, yaw:yaw+sw*amp, zf:i, walk:0 };
-      }
-      const k = (u-HOLD[i-1][1])/(a-HOLD[i-1][1]), e = lerp(k, smoother(k), .8), p = samplePath(PATHS[i-1], e);
-      const dz = i === 1 ? (lobbyZ()-PATHS[0].pts[0][1])*(1-smooth(k*4)) : 0;
-      return { x:p[0], z:p[1]+dz, yaw:p[2], zf:i-1+smooth(k), walk:Math.sin(PI*k) };
-    }
-  }
-  return pose(T);
+function pose(s){
+  if (s <= 1e-6) return { x:0, z:lobbyZ(), yaw:0, zf:0 };
+  const i = Math.min(Math.ceil(s)-1, 3), k = clamp(s-i,0,1), p = samplePath(PATHS[i], k);
+  const dz = i === 0 ? (lobbyZ()-PATHS[0].pts[0][1])*(1-smooth(k*4)) : 0;
+  return { x:p[0], z:p[1]+dz, yaw:p[2], zf:i+smooth(k) };
 }
 
 /* ───────── 화면 UI ───────── */
@@ -1399,40 +1308,64 @@ const CARDS = [ null,
   { en:'SOFTWARE', h:'맞춤형 소프트웨어 개발', p:'웹과 모바일을 아우르는 개발 역량으로 기관과 기업의 디지털 전환을 함께합니다.', li:['웹 사이트','모바일 앱'] },
   { en:'PORTFOLIO', h:'누리텍이 진행한 프로젝트', p:'액자를 누르면 크게 볼 수 있습니다. 2023년 전국테크노파크 지역기업우수사례를 수상했습니다.', li:[],
     contact:'문의 및 상담 070-8285-4679<br>plan@nuritech.co.kr<br>경북 포항시 남구 지곡로 394 제1벤처동 101호' } ];
-const ui = { menu:$('#menu'), card:$('#card'), hint:$('#hint'), bubble:$('#bubble'), modal:$('#modal') };
-let cu = 0, intro = REDUCED ? 99 : 0, started = false, auto = null, touching = false, lastScroll = 0, scrollDir = 1, prevY = 0;
+const ui = { menu:$('#menu'), card:$('#card'), hint:$('#hint'), bubble:$('#bubble'), modal:$('#modal'), gauge:$('#gauge'), fill:$('#gfill'), knob:$('#gknob'), label:$('#glabel') };
+const NAMES = ['로비','디지털 사이니지','키오스크','소프트웨어','포트폴리오'], LAST = NAMES.length-1;
+let at = 0, pos = 0, trip = null, charge = 0, idle = 0, hurry = false;   // 현재 칸, 보이는 위치, 이동 중 정보, 게이지(-1~1)
+let intro = REDUCED ? 99 : 0, started = false;
 let zoneNow = -1, cardNow = -2, bubbleT = 0, soundOn = false, greeted = false, away = false;
-const look = { mx:0, my:0, drag:0 };
+const look = { mx:0, my:0 };                          // 접수원이 바라볼 마우스 위치
+const view = { yaw:0, pitch:0, vy:0, vp:0 };          // 드래그로 둘러보는 방향
+const wheel = { last:0, ax:0, ay:0, locked:false };
+let drag = null;
 let meetOn = false, meetK = 0;
+const resetView = () => { view.yaw = view.pitch = view.vy = view.vp = 0; };
+const turn = (dy, dp) => { view.yaw += dy; view.pitch = clamp(view.pitch + dp, -.42, .46); };
 function setMeet(on){
-  meetOn = on; document.body.classList.toggle('meet', on); if (on) greet();
+  meetOn = on; document.body.classList.toggle('meet', on); if (on){ resetView(); charge = 0; greet(); }
   const b = $('#meet'); b.setAttribute('aria-pressed', on); b.textContent = on ? '로비 전체 보기' : '접수원 만나기';
 }
-const maxScroll = () => Math.max(document.documentElement.scrollHeight - innerHeight, 1);
-const targetU = () => clamp(scrollY/maxScroll(),0,1)*T;
 
 function speak(){
   if (!soundOn || !window.speechSynthesis) return;
   speechSynthesis.cancel(); const s = new SpeechSynthesisUtterance(CONFIG.greeting); s.lang = 'ko-KR'; s.rate = .96; s.pitch = 1.15; speechSynthesis.speak(s);
 }
 function greet(){ android.bow(); ui.bubble.textContent = CONFIG.greeting; bubbleT = 5.2; speak(); }
-function scrollToU(u, dur){
-  const to = u/T*maxScroll();
-  if (REDUCED || !dur){ auto = null; scrollTo(0,to); cu = u; return; }
-  auto = { from:scrollY, to, t:0, dur };
-}
+/* i 번째 위치로 이동 */
 function go(i){
+  i = clamp(i,0,LAST);
   intro = Math.max(intro, 99);
   if (meetOn) setMeet(false);
-  const d = Math.abs(cu - STOP[i]);
-  if (d < .05) return;
-  scrollToU(STOP[i], clamp(1.0 + d*.34, 1.3, 3.4));
+  charge = 0; view.vy = view.vp = 0;
+  const target = trip ? trip.to : at, yaw = Math.atan2(Math.sin(view.yaw), Math.cos(view.yaw));
+  if (i === target){ if (!trip){ view.yaw = yaw; view.recenter = true; } return; }
+  view.recenter = false;
+  const d = Math.abs(i - pos);
+  trip = { from:pos, to:i, t:0, dur: REDUCED ? .001 : clamp(1.15 + d*.65, 1.5, 3.6), yaw, pitch:view.pitch };
+}
+/* 스크롤 입력을 게이지에 쌓고, 가득 차면 한 칸 이동 */
+function push(amount){
+  if (trip || !ui.modal.hidden) return;
+  if (intro < 4.9){ hurry = true; return; }
+  if ((amount > 0 && at === LAST && charge >= 0) || (amount < 0 && at === 0 && charge <= 0)){ charge = 0; return; }
+  if (meetOn) setMeet(false);
+  charge = clamp(charge + amount, at === 0 ? 0 : -1, at === LAST ? 0 : 1); idle = 0;
+  if (Math.abs(charge) > .999) go(at + Math.sign(charge));
+}
+function drawGauge(){
+  const c = charge, p = Math.abs(c)*100, up = c < 0 || (at === LAST && !trip);
+  ui.fill.style.height = p+'%'; ui.fill.style.top = c < 0 ? 'auto' : '0'; ui.fill.style.bottom = c < 0 ? '0' : 'auto';
+  ui.knob.style.top = (c < 0 ? 100-p : p)+'%';
+  ui.gauge.classList.toggle('moving', !!trip); ui.gauge.classList.toggle('up', up);
+  const text = trip ? `${NAMES[trip.to]}(으)로 이동 중` : up ? `↑ 이전 · ${NAMES[at-1]}` : `↓ 다음 · ${NAMES[at+1]}`;
+  if (ui.label.textContent !== text) ui.label.textContent = text;
+  $('#gline').setAttribute('aria-valuenow', Math.round(p));
+  $('#gprev').disabled = at === 0 || !!trip; $('#gnext').disabled = at === LAST || !!trip;
 }
 function showCard(i){
   if (i === cardNow) return; cardNow = i;
   const c = CARDS[i];
   if (!c){ ui.card.classList.remove('show'); return; }
-  ui.card.innerHTML = `<div class="en">${c.en}</div><h2>${c.h}</h2><p>${c.p}</p>` + (c.li.length?`<ul>${c.li.map(s=>`<li>${s}</li>`).join('')}</ul>`:'') + (c.contact?`<div class="contact">${c.contact}</div>`:'');
+  ui.card.innerHTML = `<div class="en">${c.en}</div><h2>${c.h}</h2><p>${c.p}</p>` + (c.li.length?`<ul>${c.li.map(s=>`<li>${s}</li>`).join('')}</ul>`:'') + (c.contact?`<div class="contact">${c.contact}</div>`:'') + '<div class="how">드래그해서 둘러보기 · 스크롤을 채우면 이동</div>';
   ui.card.classList.add('show');
 }
 let lastFocus = null;
@@ -1441,39 +1374,86 @@ function openModal(v){
   m.width = c.width; m.height = c.height; x.drawImage(c,0,0);
   m.style.maxHeight = '62vh'; m.style.objectFit = 'contain';
   $('#mt').textContent = v.title; $('#md').textContent = v.desc;
-  lastFocus = document.activeElement; ui.modal.hidden = false; $('#mx').focus({ preventScroll:true }); auto = null;
+  lastFocus = document.activeElement; ui.modal.hidden = false; $('#mx').focus({ preventScroll:true }); charge = 0; drag = null;
 }
 function closeModal(){ ui.modal.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll:true }); }
 
 function bindUI(){
   ui.menu.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
   $('#brand').addEventListener('click',()=>go(0));
+  $('#gprev').addEventListener('click',()=>go(at-1));
+  $('#gnext').addEventListener('click',()=>go(at+1));
   $('#sound').addEventListener('click',e=>{ soundOn = !soundOn; e.currentTarget.setAttribute('aria-pressed',soundOn); e.currentTarget.textContent = soundOn?'음성 안내 끄기':'음성 안내 켜기';
-    if (soundOn){ if (cu < .2) greet(); else speak(); } else if (window.speechSynthesis) speechSynthesis.cancel(); });
+    if (soundOn){ if (pos < .2) greet(); else speak(); } else if (window.speechSynthesis) speechSynthesis.cancel(); });
   $('#meet').addEventListener('click',()=>{ intro = Math.max(intro, 99); setMeet(!meetOn); });
   $('#mx').addEventListener('click',closeModal);
   ui.modal.addEventListener('click',e=>{ if (e.target === ui.modal) closeModal(); });
-  addEventListener('keydown',e=>{ if (e.key === 'Escape'){ if (!ui.modal.hidden) closeModal(); else if (meetOn) setMeet(false); } if (['ArrowDown','ArrowUp','PageDown','PageUp',' ','Home','End'].includes(e.key)) auto = null; });
-  addEventListener('wheel',()=>{ auto = null; },{ passive:true });
-  addEventListener('scroll',()=>{ const y = scrollY; if (Math.abs(y-prevY) > .5) scrollDir = y > prevY ? 1 : -1; prevY = y; lastScroll = performance.now(); if (meetOn) setMeet(false); },{ passive:true });
-  addEventListener('touchstart',()=>{ touching = true; auto = null; },{ passive:true });
-  const end = e => { touching = e.touches && e.touches.length > 0; lastScroll = performance.now(); };
-  addEventListener('touchend',end,{ passive:true }); addEventListener('touchcancel',end,{ passive:true });
-  const ray = new THREE.Raycaster(); let down = null;
-  const onStage = t => t === $('#track') || t === $('#gl') || t === document.body || t === document.documentElement;
-  addEventListener('pointerdown',e=>{ if (onStage(e.target)) down = { x:e.clientX, y:e.clientY, lx:e.clientX, moved:0 }; });
-  addEventListener('pointercancel',()=>{ down = null; });
+
+  addEventListener('keydown',e=>{
+    if (!ui.modal.hidden){ if (e.key === 'Escape') closeModal(); return; }
+    if (e.key === 'Escape' && meetOn) return setMeet(false);
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('button')) return;
+    const step = { ArrowDown:.34, PageDown:.34, ' ':.34, ArrowUp:-.34, PageUp:-.34 }[e.key];
+    if (step){ e.preventDefault(); if (!e.repeat) push(step); }
+    else if (e.key === 'Home' || e.key === 'End'){ e.preventDefault(); go(e.key === 'Home' ? 0 : LAST); }
+    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !trip){ e.preventDefault(); turn(e.key === 'ArrowLeft' ? .17 : -.17, 0); }
+  });
+
+  /* 휠·트랙패드: 세로는 게이지, 가로는 둘러보기. 이동을 일으킨 스크롤의 남은 관성은 버린다 */
+  addEventListener('wheel',e=>{
+    if (!ui.modal.hidden || e.ctrlKey) return;
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1, dx = e.deltaX*unit, dy = e.deltaY*unit;
+    const now = e.timeStamp;
+    if (now - wheel.last > 200){ wheel.locked = false; wheel.ax = wheel.ay = 0; }
+    wheel.last = now; wheel.ax = wheel.ax*.8 + Math.abs(dx); wheel.ay = wheel.ay*.8 + Math.abs(dy);
+    if (trip) wheel.locked = true;
+    if (wheel.locked) return;
+    if (wheel.ax > wheel.ay){ if (!meetOn) turn(-clamp(dx,-150,150)*.0022, 0); }
+    else push(clamp(dy,-150,150)/CONFIG.scroll.wheel);
+  },{ passive:false });
+
+  /* 마우스 드래그·터치: 둘러보기. 터치에서 처음 움직임이 뚜렷한 세로일 때만 스크롤로 본다 */
+  const ray = new THREE.Raycaster();
+  const onStage = (t, type) => t === $('#track') || t === $('#gl') || t === document.body || t === document.documentElement || (type === 'touch' && ui.card.contains(t));
+  addEventListener('pointerdown',e=>{
+    if (drag && e.pointerId !== drag.id) return;
+    if (!e.isPrimary || e.button > 0 || !ui.modal.hidden || !onStage(e.target, e.pointerType)) return;
+    view.vy = view.vp = 0; view.recenter = false;
+    drag = { id:e.pointerId, type:e.pointerType, x:e.clientX, y:e.clientY, lx:e.clientX, ly:e.clientY, lt:e.timeStamp, mode:null };
+    if (e.target.setPointerCapture) try { e.target.setPointerCapture(e.pointerId); } catch(_){}
+  });
   addEventListener('pointermove',e=>{
     if (e.pointerType === 'mouse'){ look.mx = e.clientX/innerWidth*2-1; look.my = e.clientY/innerHeight*2-1; }
-    if (down){ look.drag = clamp(look.drag + (e.clientX-down.lx)*.0035, -.75, .75); down.lx = e.clientX; down.moved = Math.max(down.moved, Math.hypot(e.clientX-down.x, e.clientY-down.y)); }
-    if (e.pointerType === 'mouse' && !down && onStage(e.target)) $('#track').style.cursor = pick(ray,e) ? 'pointer' : '';
+    if (!drag || e.pointerId !== drag.id){
+      if (e.pointerType === 'mouse') $('#track').style.cursor = pick(ray,e) ? 'pointer' : 'grab';
+      return;
+    }
+    const tx = e.clientX - drag.x, ty = e.clientY - drag.y;
+    if (!drag.mode){
+      if (Math.hypot(tx,ty) < 10) return;
+      drag.mode = drag.type !== 'mouse' && Math.abs(ty) > Math.abs(tx)*1.4 ? 'scroll' : 'look';
+    }
+    const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly, dt = Math.max(e.timeStamp - drag.lt, 8)/1000;
+    drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = e.timeStamp;
+    if (drag.mode === 'done') return;                        // 한 번 밀어서는 한 칸만
+    if (drag.mode === 'scroll'){ push(-dy/Math.max(220, innerHeight*CONFIG.scroll.touch)); if (trip) drag.mode = 'done'; return; }
+    $('#track').style.cursor = 'grabbing';
+    if (trip || meetOn) return;
+    const v = camera.fov*DEG, h = 2*Math.atan(Math.tan(v/2)*camera.aspect), a = dx*h/innerWidth*1.2, b = dy*v/innerHeight;
+    turn(a, b); view.vy = clamp(a/dt,-2.5,2.5); view.vp = clamp(b/dt,-1.5,1.5);
   });
-  addEventListener('pointerup',e=>{
-    const d = down; down = null; if (!d || d.moved > 8) return;
+  const release = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null; $('#track').style.cursor = '';
+    if (e.type === 'pointercancel' || e.timeStamp - d.lt > 90) view.vy = view.vp = 0;
+    if (e.type === 'pointercancel' || d.mode || !onStage(e.target)) return;
     if (meetOn){ setMeet(false); return; }
     const hit = pick(ray,e); if (!hit) return;
     if (hit.userData.act === 'greet') setMeet(true); else if (hit.userData.view) openModal(hit.userData.view);
-  });
+  };
+  addEventListener('pointerup',release); addEventListener('pointercancel',release);
   addEventListener('resize',resize);
 }
 function pick(ray, e){
@@ -1497,37 +1477,33 @@ function frame(now){
   requestAnimationFrame(frame);
   const dt = Math.min((now - prevT)/1000 || .016, .05), raw = (now - prevT)/1000; prevT = now; clockT += dt;
   if (document.hidden) return;
-  step(dt, now);
+  step(dt);
   if (clockT > 8 && perfN < 150 && raw < .5){ perfSum += raw; if (++perfN === 150 && perfSum/150 > 1/30){ reflectOn = false; floorFx.visible = false; renderer.setPixelRatio(Math.min(ratio,1.1)); resize(); } }
 }
-function step(dt, now){
-  if (auto){
-    auto.t += dt; const k = clamp(auto.t/auto.dur,0,1);
-    scrollTo(0, lerp(auto.from, auto.to, lerp(k, smoother(k), .9))); if (k >= 1) auto = null;
+function step(dt){
+  if (trip){
+    trip.t += dt; const k = clamp(trip.t/trip.dur,0,1), r = 1 - smooth(trip.t/.7);
+    pos = lerp(trip.from, trip.to, lerp(k, smoother(k), .85));
+    view.yaw = trip.yaw*r; view.pitch = trip.pitch*r;
+    if (k >= 1){ pos = at = trip.to; trip = null; resetView(); }
+  } else {
+    /* 다 채우지 않고 멈추면 게이지가 다시 비워진다 */
+    idle += dt;
+    if (charge && idle > 1.0 && !(drag && drag.mode === 'scroll')) charge = Math.sign(charge)*Math.max(Math.abs(charge) - dt*1.4, 0);
+    if (view.recenter){ const k = Math.exp(-dt*5); view.yaw *= k; view.pitch *= k; if (Math.abs(view.yaw)+Math.abs(view.pitch) < .002){ resetView(); view.recenter = false; } }
+    else if (!drag){ turn(view.vy*dt, view.vp*dt); const k = Math.exp(-dt*7); view.vy *= k; view.vp *= k; }
   }
-  let tu = targetU();
-  /* 한 번 스크롤하면 다음 전시관까지 부드럽게 이어서 이동 */
-  if (!auto && !touching && !REDUCED && ui.modal.hidden && now - lastScroll > 300 && lastScroll){
-    for (let i=0;i<4;i++){
-      const from = i === 0 ? .04 : HOLD[i][1] + .02, to = HOLD[i+1][0] - .02;
-      if (tu > from && tu < to){ scrollToU(scrollDir > 0 ? HOLD[i+1][0]+.22 : (i === 0 ? 0 : HOLD[i][1]-.22), 1.35); break; }
-    }
-    lastScroll = 0;
-  }
-  if (intro < 6 && tu > .05) intro += dt*2.5;
-  cu += (tu - cu) * (1 - Math.exp(-dt*(auto?14:5.5)));
-  if (Math.abs(tu-cu) < .0004) cu = tu;
-  const P = pose(cu); zoneNow = P.zf;
+  const P = pose(pos); zoneNow = P.zf;
 
   let x = P.x, z = P.z, y = 1.55, pitch = .018, yaw = P.yaw;
-  if (started) intro += dt;
+  if (started) intro += dt*(hurry && intro < 4.9 ? 3 : 1);
   if (intro < 5){
     doors.forEach(d => d.g.position.x = d.s*(.85 + 1.64*smoother((intro-.7)/1.5)));
-    if (cu < 1){ const k = smoother((intro-1.25)/3.5), w = 1 - clamp(cu*3,0,1); z += (13.5-lobbyZ())*(1-k)*w; y += Math.sin(k*PI*10)*.014*Math.sin(k*PI)*w; }
+    if (pos < 1){ const k = smoother((intro-1.25)/3.5), w = 1 - clamp(pos*3,0,1); z += (13.5-lobbyZ())*(1-k)*w; y += Math.sin(k*PI*10)*.014*Math.sin(k*PI)*w; }
   } else doors.forEach(d => d.g.position.x = d.s*2.49);
-  if (!greeted && intro > 4.35 && cu < .2){ greeted = true; greet(); }
-  if (intro > 4.9) ui.menu.classList.add('in');
-  if (cu > .8) away = true; else if (away && cu < .08){ away = false; greet(); }
+  if (!greeted && intro > 4.35 && pos < .2){ greeted = true; greet(); }
+  if (intro > 4.9){ ui.menu.classList.add('in'); ui.gauge.classList.add('in'); }
+  if (pos > .8) away = true; else if (away && !trip && pos < .08){ away = false; greet(); }
 
   /* 접수원 가까이 보기 */
   meetK += ((meetOn ? 1 : 0) - meetK) * (REDUCED ? 1 : 1 - Math.exp(-dt*3.2));
@@ -1538,12 +1514,11 @@ function step(dt, now){
     x = lerp(x,cx,mk); z = lerp(z,cz,mk); y = lerp(y,cy,mk);
     yaw = lerp(yaw, Math.atan2(cx-a.x, cz-a.z), mk); pitch = lerp(pitch, Math.atan2(1.34-cy, Math.hypot(cx-a.x, cz-a.z)), mk);
   }
-  $('#meet').hidden = !(intro > 4.9 && cu < .08);
+  $('#meet').hidden = !(intro > 4.9 && !trip && at === 0);
 
-  look.drag *= Math.exp(-dt*(1.1));
   const par = REDUCED ? 0 : 1;
   camera.position.set(x, y, z);
-  camera.rotation.set(pitch - look.my*.022*par, yaw - look.mx*.045*par + look.drag, 0);
+  camera.rotation.set(pitch + view.pitch*(1-mk), yaw + view.yaw*(1-mk), 0);
   const wide = innerWidth > 900 && intro > 4.2;
   shift += ((wide ? lerp(96, 0, clamp(P.zf,0,1))*(1-mk) : 0) - shift) * Math.min(dt*2.5,1);
   const down = innerWidth < innerHeight ? innerHeight*.03 : 0;
@@ -1554,14 +1529,16 @@ function step(dt, now){
   android.update(dt, clockT, clamp((look.mx + .35)*.8,-1,1)*par, look.my*par);
   tickers.forEach(t => { if (Math.abs(t.zone - P.zf) < 1.35) t.fn(dt); });
 
-  const near = Math.round(P.zf), inHold = near > 0 && cu > HOLD[near][0]-.2 && cu < HOLD[near][1]+.2;
-  showCard(inHold && intro > 4 ? near : -1);
+  showCard(!trip && at > 0 ? at : -1);
+  const dest = trip ? trip.to : at;
   ui.menu.classList.toggle('compact', P.zf > .35);
-  ui.menu.querySelectorAll('button').forEach(b => { const on = +b.dataset.go === near && P.zf > .5; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); });
-  ui.hint.classList.toggle('show', intro > 6.2 && cu < .06 && !meetOn);
+  ui.menu.querySelectorAll('button').forEach(b => { const on = +b.dataset.go === dest && dest > 0; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); });
+  ui.hint.classList.toggle('show', intro > 6.2 && at === 0 && !trip && !meetOn);
+  ui.gauge.classList.toggle('quiet', P.zf <= .35);        // 로비에서는 메뉴와 겹치지 않게 이름표를 숨긴다
+  drawGauge();
 
   camera.updateMatrixWorld();
-  if (bubbleT > 0 && cu < .18){
+  if (bubbleT > 0 && pos < .18){
     bubbleT -= dt;
     /* 가로 화면은 접수원 왼쪽에, 세로 화면은 데스크 아래에 띄워 로고를 가리지 않는다 */
     const tall = innerWidth < innerHeight;
@@ -1578,15 +1555,13 @@ function step(dt, now){
 
 /* ───────── 시작 ───────── */
 function fail(msg){
-  $('#loader').remove(); $('#gl').remove(); $('#track').remove(); ['#menu','#tools','#hint','#card','#bubble','#brand','#modal'].forEach(s=>$(s).remove());
+  $('#loader').remove(); $('#gl').remove(); $('#track').remove(); ['#menu','#tools','#hint','#card','#bubble','#brand','#modal','#gauge'].forEach(s=>$(s).remove());
   const d = document.createElement('div'); d.id = 'fallback';
   d.innerHTML = `<h1>NURITECH</h1><p>${msg}</p><h2>주요 사업</h2><p>디지털 사이니지 · 키오스크 · 소프트웨어(웹 사이트, 모바일 앱)</p><h2>문의 및 상담</h2><p>070-8285-4679<br>plan@nuritech.co.kr<br>경북 포항시 남구 지곡로 394 제1벤처동 101호</p>`;
-  document.body.appendChild(d);
+  document.body.appendChild(d); document.documentElement.style.overflow = document.body.style.overflow = 'auto';
 }
 async function boot(){
   if (!window.THREE) return fail('3D 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.');
-  try { history.scrollRestoration = 'manual'; } catch(e){}
-  scrollTo(0,0);
   const progress = async (v, msg) => { $('#prog').style.width = v+'%'; if (msg) $('#lmsg').textContent = msg; await new Promise(r=>setTimeout(r,30)); };
   try {
     await progress(8);
@@ -1616,7 +1591,9 @@ async function boot(){
     renderer.compile(scene, camera);
     await progress(100);
     requestAnimationFrame(t => { prevT = t; started = true; frame(t); $('#loader').classList.add('done'); setTimeout(()=>$('#loader').remove(), 900); });
-    window.NURI = { go, step, pose, setMeet, setIntro:v=>intro=v, setU:u=>{ scrollToU(u,0); cu = u; lastScroll = 0; }, greet, scene:()=>scene };
+    window.NURI = { go, step, pose, push, setMeet, greet, setIntro:v=>intro=v, scene:()=>scene,
+      jump:i=>{ trip = null; at = pos = i; charge = 0; resetView(); }, look:(y,p=0)=>{ view.yaw = y; view.pitch = p; },
+      state:()=>({ at, pos:+pos.toFixed(3), moving:!!trip, charge:+charge.toFixed(2), yaw:+view.yaw.toFixed(2), pitch:+view.pitch.toFixed(2) }) };
   } catch (err){ console.error(err); fail('이 기기에서는 3D 화면을 열 수 없습니다. 최신 브라우저에서 다시 접속해 주세요.'); }
 }
 const SOURCE_TEXT = document.currentScript ? document.currentScript.textContent : '누리텍';
