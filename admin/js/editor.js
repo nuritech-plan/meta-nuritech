@@ -1,7 +1,7 @@
 'use strict';
 /* 내용 편집 화면. 새 항목 종류를 만들면 TABS 에 탭을, 아래에 그리는 함수를 더한다 */
 const Editor = { gh:null, vaultShared:false, draft:null, sha:null, dirty:false, tab:'news', panel:null, status:null, saveButton:null };
-const TABS = [['guide','인사말 및 전시관 설명'],['news','접수원 소식'],['signage','디지털 사이니지'],['kiosk','키오스크'],['software','소프트웨어'],['portfolio','포트폴리오'],['basic','기본 정보'],['security','보안']];
+const TABS = [['guide','음성 안내'],['news','접수원 소식'],['signage','디지털 사이니지'],['kiosk','키오스크'],['software','소프트웨어'],['portfolio','포트폴리오'],['basic','기본 정보'],['security','보안']];
 const jsonPath = () => Editor.gh.root + 'data/content.json';
 function touched(){ Editor.dirty = true; Editor.saveButton.disabled = false; say(Editor.status, '저장하지 않은 변경이 있습니다.'); }
 
@@ -48,7 +48,7 @@ function hallTexts(key, name){
     field('음성 안내 글 (선택: 따로 읽어 줄 말이 있을 때만. 비우면 위 설명을 읽습니다)', hall, 'guide', { area:true, max:1000 }),
     input))];
 }
-const askWhere = () => el('p', { class:'hint' }, '이 전시관의 제목과 설명(음성 안내)은 "인사말 및 전시관 설명" 탭에서 바꿉니다.');
+const askWhere = () => el('p', { class:'hint' }, '이 전시관의 제목, 설명, 음성 안내 글은 "음성 안내" 탭에서 바꿉니다.');
 
 /* ── 탭별 화면 ── */
 const VIEWS = {
