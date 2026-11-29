@@ -1,7 +1,13 @@
 'use strict';
 /* 시작과 매 장면 갱신 */
-let prevT = 0, clockT = 0, shift = 0, drop = 0, needsDraw = true, away = false, greeted = false, lobbyFov = 50, hallFov = 50;
+let prevT = 0, clockT = 0, shift = 0, androidShadow = null, needsDraw = true, away = false, greeted = false, lobbyFov = 50, hallFov = 50;
 
+/* 접수원 자리. 세로 화면은 왼쪽에 말풍선이 들어갈 폭이 생기도록 가운데 쪽에 선다 */
+function placeAndroid(){
+  if (!android) return;
+  const x = innerWidth < innerHeight ? -.56 : -.95;
+  android.root.position.x = x; if (androidShadow) androidShadow.position.x = x;
+}
 function resize(){
   renderer.setSize(innerWidth, innerHeight, false);
   const a = innerWidth/innerHeight; camera.aspect = a;
@@ -10,6 +16,7 @@ function resize(){
   hallFov = a < 1 ? lobbyFov*.89 : lobbyFov;          // 세로 화면의 전시관은 위가 비어 보여 조금 더 크게
   camera.fov = lobbyFov;
   camera.updateProjectionMatrix();
+  placeAndroid();
   const s = renderer.getPixelRatio()*.5;
   mirrorRT.setSize(Math.max(2,Math.round(innerWidth*s)), Math.max(2,Math.round(innerHeight*s)));
   Reception.size = null; needsDraw = true;
@@ -42,14 +49,11 @@ function step(dt){
   const tall = innerWidth < innerHeight, wide = innerWidth > 900 && intro > 4.2;
   const menuShift = wide ? lerp(96, 0, clamp(P.zf,0,1))*(1-mk) : 0;
   const newsShift = Reception.panel && !tall ? Math.min(190, innerWidth*.22)*mk : 0;
-  /* 세로 화면의 로비: 접수원 왼쪽에 말풍선 자리가 생기도록 장면을 오른쪽으로 조금 옮긴다 */
-  const roomShift = tall ? -innerWidth*.09*(1 - clamp(P.zf*2,0,1))*(1-mk) : 0;
-  shift += (menuShift + newsShift + roomShift - shift) * Math.min(dt*2.5,1);
-  drop += ((Reception.panel && tall ? innerHeight*.2 : 0) - drop) * Math.min(dt*3,1);
+  shift += (menuShift + newsShift - shift) * Math.min(dt*2.5,1);
   const inHall = clamp(P.zf,0,1);
   camera.fov = lerp(lobbyFov, hallFov, inHall);
   const lift = tall ? .03 + .045*inHall : innerHeight > 520 ? .065*inHall : 0;              // 설명 상자 위로 전시물을 올린다
-  camera.setViewOffset(innerWidth, innerHeight, shift, innerHeight*lift + drop, innerWidth, innerHeight);
+  camera.setViewOffset(innerWidth, innerHeight, shift, innerHeight*lift, innerWidth, innerHeight);
 
   applyLights(P.zf);
   zones.forEach((g,i) => g.forEach(o => o.visible = Math.abs(i - P.zf) < 1.75));
@@ -102,7 +106,7 @@ async function boot(){
     const lobby = group(); buildArtWall(lobby); buildCanopy(lobby); buildDesk(lobby); buildLounge(lobby); buildEntrance(lobby);
     await progress(55,'접수원이 출근하고 있습니다');
     android = buildAndroid(); android.root.scale.setScalar(1.05); android.root.position.set(-.95,0,-2.36); android.root.rotation.y = .17; lobby.add(android.root);
-    contactShadow(lobby,-.95,-2.36,.9,.7,.5);
+    androidShadow = contactShadow(lobby,-.95,-2.36,.9,.7,.5);
     await progress(68,'전시관을 꾸미고 있습니다');
     makeHallMaterials();
     buildPartitions(shell);

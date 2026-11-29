@@ -1,8 +1,11 @@
 /* 색·글꼴 값과 기본 설정 */
 :root{
-  --ink:#171426; --ink-soft:#4d4860; --ivory:#f7f3ec; --glass:rgba(248,244,237,.86);
+  --ink:#171426; --ink-soft:#4d4860; --ivory:#f7f3ec;
   --brass:#a9844f; --violet:#6a4bff; --night:#0e0c16;
-  --btn:rgba(248,244,237,.68); --btn-on:rgba(23,20,38,.74);      /* 버튼 바탕: 뒤가 살짝 비친다 */
+  --btn:rgba(248,244,237,.68); --btn-on:rgba(23,20,38,.74);      /* 상단 버튼 바탕: 뒤가 살짝 비친다 */
+  --soft:rgba(248,244,237,.56);       /* 로비 메뉴, 안내 문구 */
+  --bubble:rgba(248,244,237,.62);    /* 접수원 말풍선 */
+  --panel:rgba(248,244,237,.66);     /* 전시 안내 상자: 어두운 곳에서도 읽히는 만큼 */
   --bar-h:38px; --top:calc(env(safe-area-inset-top, 0px) + 10px);
   --f-display:"Jost","IBM Plex Sans KR",system-ui,sans-serif;
   --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;

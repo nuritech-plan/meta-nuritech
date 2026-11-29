@@ -95,7 +95,7 @@ let shadowMat;
 function contactShadow(parent,x,z,w,d,o=.6){
   if (!shadowMat) shadowMat = {};
   const k = o.toFixed(2); if (!shadowMat[k]) shadowMat[k] = basic({ map:shadowTex, transparent:true, opacity:o, depthWrite:false });
-  decal(parent, w,d, shadowMat[k], x,.006,z);
+  return decal(parent, w,d, shadowMat[k], x,.006,z);
 }
 function label(parent, w,h, draw, x,y,z, ry=0, px=1024){
   const c = canvas(px, Math.round(px*h/w), draw);

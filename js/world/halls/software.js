@@ -1,7 +1,7 @@
 'use strict';
 /* 소프트웨어 전시관 (대형 화면 3, 스마트폰 3, 노트북 1) */
 function buildSoftware(){
-  const spec = { x:-11.8, z:-19, yaw:PI/2, a:4.8, b:4.6, en:'SOFTWARE', title:'웹 사이트 · 모바일 앱' };
+  const spec = { x:-11.8, z:-20.6, yaw:PI/2, a:4.8, b:4.6, en:'SOFTWARE', title:'웹 사이트 · 모바일 앱' };
   const g = hallShell(spec), floaters = [];
   /* 화면 하나에 등록 내용을 입힌다. i 는 관리 페이지의 소프트웨어 자리 번호 (0부터) */
   const fill = (s, c, i) => { const item = CONTENT.software[i]; useImage(item.image, c, s.material.map);

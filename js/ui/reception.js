@@ -4,7 +4,7 @@
 const Reception = {
   bubbleT:0, size:null, panel:false,
   greet(){
-    android.bow(); $('#bubble').textContent = CONTENT.greeting; this.size = null; this.bubbleT = 5.2; Voice.say(CONTENT.greeting);
+    android.bow(); $('#bubble').textContent = CONTENT.greeting; this.size = null; this.bubbleT = clamp(3.2 + CONTENT.greeting.length*.09, 5.2, 12); Voice.say(CONTENT.greeting);
   },
   items(){ return CONTENT.news.filter(n => !n.hidden).sort((a,b) => b.date.localeCompare(a.date)); },
   /* 글은 모두 textContent 로 넣어, 등록한 글이 화면 코드로 실행되지 않게 한다 */

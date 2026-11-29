@@ -23,7 +23,6 @@
   #menu button svg{width:20px;height:20px;grid-row:auto}
   #menu button strong{font-size:12.5px}
   #menu button span{display:none}
-  #hint{left:var(--gl);transform:none}
   #card{padding:14px 16px}
   #card h2{font-size:18px}
   #card p{font-size:12.5px}

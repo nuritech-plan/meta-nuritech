@@ -1,7 +1,7 @@
 'use strict';
 /* 내용 편집 화면. 새 항목 종류를 만들면 TABS 에 탭을, 아래에 그리는 함수를 더한다 */
 const Editor = { gh:null, vaultShared:false, draft:null, sha:null, dirty:false, tab:'news', panel:null, status:null, saveButton:null };
-const TABS = [['news','접수원 소식'],['signage','디지털 사이니지'],['kiosk','키오스크'],['software','소프트웨어'],['portfolio','포트폴리오'],['basic','기본 정보'],['security','보안']];
+const TABS = [['news','접수원 (인사말·소식)'],['signage','디지털 사이니지'],['kiosk','키오스크'],['software','소프트웨어'],['portfolio','포트폴리오'],['basic','기본 정보'],['security','보안']];
 const jsonPath = () => Editor.gh.root + 'data/content.json';
 function touched(){ Editor.dirty = true; Editor.saveButton.disabled = false; say(Editor.status, '저장하지 않은 변경이 있습니다.'); }
 
@@ -49,7 +49,10 @@ function hallTexts(key){
 const VIEWS = {
   news(){
     const list = Editor.draft.news;
-    return [el('h2', {}, '접수원 소식'),
+    return [el('h2', {}, '접수원 인사말'),
+      el('p', { class:'hint' }, '로비의 말풍선, 소식창 첫 줄, 음성 안내에 쓰입니다. 줄을 바꾼 대로 보입니다. 휴대폰은 말풍선이 좁으니 40자 안팎을 권장합니다. 비우고 저장하면 기본 인사말로 돌아갑니다.'),
+      el('div', { class:'card plain' }, el('div', {}, field('인사말', Editor.draft, 'greeting', { area:true, max:120 }))),
+      el('h2', {}, '접수원 소식'),
       el('p', { class:'hint' }, '홈페이지에서 접수원을 누르면 날짜가 새로운 순서로 보입니다. 제목과 내용이 모두 빈 소식은 저장되지 않습니다. 구글 설문지·신청서 주소는 "연결 주소"에 넣으세요.'),
       el('p', {}, el('button', { type:'button', class:'dark', disabled:list.length >= NEWS_MAX, onclick:() => {
         const now = new Date(), pad = n => String(n).padStart(2,'0');
@@ -99,8 +102,7 @@ const VIEWS = {
   },
   basic(){
     const d = Editor.draft;
-    return [el('h2', {}, '접수원 인사말'), el('div', { class:'card plain' }, el('div', {}, field('말풍선과 음성 안내에 쓰입니다', d, 'greeting', { max:120 }))),
-      el('h2', {}, '문의 정보'), el('div', { class:'card plain' }, el('div', {}, field('전화', d.contact, 'phone', { max:60 }), field('이메일', d.contact, 'email', { max:80 }), field('주소', d.contact, 'address', { max:160 })))];
+    return [el('h2', {}, '문의 정보'), el('div', { class:'card plain' }, el('div', {}, field('전화', d.contact, 'phone', { max:60 }), field('이메일', d.contact, 'email', { max:80 }), field('주소', d.contact, 'address', { max:160 })))];
   },
   security(){ return securityView(); }
 };

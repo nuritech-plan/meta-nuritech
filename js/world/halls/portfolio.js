@@ -16,7 +16,7 @@ function buildPortfolio(){
     label(f, 1.38,.17,(x,W,H)=>{ text(x,item.title,W/2,H*.34,H*.33,'#1f1a30',{w:600,max:W*.98}); text(x,item.desc,W/2,H*.77,H*.25,'#7b6a52',{max:W*.98}); }, 0,-.45,.022);
     viewable(s, 4, c, item.title, item.desc + (item.image ? '' : ' (이미지는 예시 그래픽입니다)'));
   });
-  [['40+','시장 · 상점 사이니지 공급',-1.05,-1.5],['1,000+','키오스크 · 소프트웨어 구축',.65,-1.0],['15+','협업 기관 · 대학 · 기업',2.35,-1.5]].forEach(([n,s,x,z])=>{
+  [['40+','시장 · 상점 사이니지 공급',-1.55,-1.5],['1,000+','키오스크 · 소프트웨어 구축',0,-1.0],['15+','협업 기관 · 대학 · 기업',1.55,-1.5]].forEach(([n,s,x,z])=>{
     mesh(g, roundedSlab(1.3,.5,.34,.04,.012), M.charStone, x,.25,z);
     mesh(g, new THREE.BoxGeometry(1.26,.012,.34), M.brass, x,.505,z);
     label(g, 1.18,.42,(c2,W,H)=>{ text(c2,n,W/2,H*.39,H*.52,'#f1ddb0',{f:F_EN,w:400}); text(c2,s,W/2,H*.8,H*.17,'#ded8ee'); }, x,.25,z+.18);
