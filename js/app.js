@@ -1,11 +1,14 @@
 'use strict';
 /* 시작과 매 장면 갱신 */
-let prevT = 0, clockT = 0, shift = 0, drop = 0, needsDraw = true, away = false, greeted = false;
+let prevT = 0, clockT = 0, shift = 0, drop = 0, needsDraw = true, away = false, greeted = false, lobbyFov = 50, hallFov = 50;
 
 function resize(){
   renderer.setSize(innerWidth, innerHeight, false);
   const a = innerWidth/innerHeight; camera.aspect = a;
-  camera.fov = a < 1 ? Math.min(86, 2*Math.atan(Math.tan(29*DEG)/a)/DEG) : a < 1.4 ? 60 : 50;
+  /* 시야각이 좁을수록 크게 보인다. 휴대폰(세로, 낮은 가로)은 좁혀서 크게 */
+  lobbyFov = a < 1 ? Math.min(70, 2*Math.atan(Math.tan(25*DEG)/a)/DEG) : innerHeight <= 520 ? 43 : a < 1.4 ? 58 : 50;
+  hallFov = a < 1 ? lobbyFov*.89 : lobbyFov;          // 세로 화면의 전시관은 위가 비어 보여 조금 더 크게
+  camera.fov = lobbyFov;
   camera.updateProjectionMatrix();
   const s = renderer.getPixelRatio()*.5;
   mirrorRT.setSize(Math.max(2,Math.round(innerWidth*s)), Math.max(2,Math.round(innerHeight*s)));
@@ -39,9 +42,14 @@ function step(dt){
   const tall = innerWidth < innerHeight, wide = innerWidth > 900 && intro > 4.2;
   const menuShift = wide ? lerp(96, 0, clamp(P.zf,0,1))*(1-mk) : 0;
   const newsShift = Reception.panel && !tall ? Math.min(190, innerWidth*.22)*mk : 0;
-  shift += (menuShift + newsShift - shift) * Math.min(dt*2.5,1);
+  /* 세로 화면의 로비: 접수원 왼쪽에 말풍선 자리가 생기도록 장면을 오른쪽으로 조금 옮긴다 */
+  const roomShift = tall ? -innerWidth*.09*(1 - clamp(P.zf*2,0,1))*(1-mk) : 0;
+  shift += (menuShift + newsShift + roomShift - shift) * Math.min(dt*2.5,1);
   drop += ((Reception.panel && tall ? innerHeight*.2 : 0) - drop) * Math.min(dt*3,1);
-  camera.setViewOffset(innerWidth, innerHeight, shift, (tall ? innerHeight*.03 : 0) + drop, innerWidth, innerHeight);
+  const inHall = clamp(P.zf,0,1);
+  camera.fov = lerp(lobbyFov, hallFov, inHall);
+  const lift = tall ? .03 + .045*inHall : innerHeight > 520 ? .065*inHall : 0;              // 설명 상자 위로 전시물을 올린다
+  camera.setViewOffset(innerWidth, innerHeight, shift, innerHeight*lift + drop, innerWidth, innerHeight);
 
   applyLights(P.zf);
   zones.forEach((g,i) => g.forEach(o => o.visible = Math.abs(i - P.zf) < 1.75));
@@ -61,7 +69,7 @@ function step(dt){
 
 /* 3D 를 열 수 없을 때의 글 화면 */
 function fail(msg){
-  ['#loader','#gl','#track','#menu','#tools','#hint','#card','#bubble','#brand','#modal','#gauge','#news'].forEach(s => { const el = $(s); if (el) el.remove(); });
+  ['#loader','#gl','#track','#menu','#tools','#hint','#card','#bubble','#topbar','#modal','#news'].forEach(s => { const el = $(s); if (el) el.remove(); });
   const c = (CONTENT || DEFAULT_CONTENT).contact;
   const d = document.createElement('div'); d.id = 'fallback';
   const add = (tag, text) => { const el = document.createElement(tag); el.textContent = text; d.appendChild(el); };

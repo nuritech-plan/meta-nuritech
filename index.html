@@ -5,8 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="NURITECH 3D 가상 오피스 · 디지털 사이니지, 키오스크, 소프트웨어">
 <title>NURITECH 가상 오피스</title>
+<!-- 웹앱: 홈 화면에 설치할 때 쓰는 정보와 아이콘 -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e0c16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NURITECH">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;500&display=swap" crossorigin="anonymous">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/hud.css">
 <link rel="stylesheet" href="css/overlay.css">
@@ -18,8 +27,15 @@
 <canvas id="gl" aria-label="NURITECH 3D 가상 오피스"></canvas>
 <div id="track" aria-hidden="true"></div>
 
-<button id="brand" type="button" aria-label="로비로 이동"><i></i><b>NURITECH</b></button>
-<div id="tools"><button id="meet" type="button" aria-pressed="false" hidden>접수원 만나기</button><button id="sound" type="button" aria-pressed="false">음성 안내 켜기</button></div>
+<!-- 전시관에서만 보이는 상단 버튼 줄. 버튼 폭이 스크롤 게이지 역할을 한다 -->
+<nav id="topbar" aria-label="전시관 이동">
+  <button id="brand" type="button" data-go="0" aria-label="로비로 이동"><i></i><b>NURITECH</b></button>
+  <button class="tab" type="button" data-go="1">디지털 사이니지</button>
+  <button class="tab" type="button" data-go="2">키오스크</button>
+  <button class="tab" type="button" data-go="3">소프트웨어</button>
+  <button class="tab" type="button" data-go="4">포트폴리오</button>
+</nav>
+<div id="tools"><button id="meet" type="button" aria-pressed="false" hidden>접수원 만나기</button><button id="sound" type="button" aria-label="음성 안내 끄기" title="음성 안내 끄기"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M3 9h4l5-4.5v15L7 15H3z"/><path class="wave" d="M15.5 9a4.3 4.3 0 0 1 0 6M18.3 6.3a8.2 8.2 0 0 1 0 11.4"/><path class="slash" d="M3.5 3.5l17 17"/></svg></button></div>
 
 <nav id="menu" aria-label="전시관 바로가기">
   <button type="button" data-go="1"><svg viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="17" rx="1.5"/><path d="M11 28h10M16 23v5M7 18l6-6 4 4 3-3 5 5"/></svg><strong>디지털 사이니지</strong><span>DIGITAL SIGNAGE</span></button>
@@ -30,13 +46,12 @@
 
 <aside id="card" aria-live="polite"></aside>
 <div id="hint">스크롤하면 전시관으로 이동합니다</div>
-<div id="gauge"><button id="gprev" type="button" aria-label="이전 위치로">▲</button><div id="gline" role="progressbar" aria-label="이동에 필요한 스크롤" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="gfill"></i><i id="gknob"></i></div><button id="gnext" type="button" aria-label="다음 위치로">▼</button><span id="glabel"></span></div>
 <div id="bubble" role="status"></div>
 <div id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="mt"><canvas id="mc" width="960" height="600"></canvas><div class="txt"><h3 id="mt"></h3><p id="md"></p><button id="mx" type="button">닫기</button></div></div></div>
 <aside id="news" aria-label="누리텍 소식" hidden><div class="nh"><div><b>누리텍 소식</b><p id="newshello"></p></div><button id="newsx" type="button">닫기</button></div><div id="newslist" data-scroll tabindex="0"></div></aside>
 <div id="loader"><b>NURITECH</b><div class="bar"><i id="prog"></i></div><small id="lmsg">가상 오피스의 문을 준비하고 있습니다</small></div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
 <!-- 아래 순서를 지켜야 한다: 앞 파일에서 만든 것을 뒤 파일이 쓴다 -->
 <script src="js/config.js"></script>
 <script src="js/core/utils.js"></script>
@@ -76,5 +91,6 @@
 <script src="js/ui/reception.js"></script>
 <script src="js/ui/hud.js"></script>
 <script src="js/app.js"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>

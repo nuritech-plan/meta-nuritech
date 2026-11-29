@@ -1,5 +1,5 @@
 'use strict';
-/* 화면 위 안내 요소(메뉴·전시 안내·게이지·도움말)를 상태에 맞춘다. 값이 바뀔 때만 화면을 고친다 */
+/* 화면 위 안내 요소(상단 버튼 줄·메뉴·전시 안내·도움말)를 상태에 맞춘다. 값이 바뀔 때만 화면을 고친다 */
 const HUD = {
   cache:new Map(),
   /* key 의 값이 달라졌을 때만 apply 실행 */
@@ -16,33 +16,36 @@ const HUD = {
     if (hall.tags.length){ const ul = add(box,'ul'); hall.tags.forEach(t => add(ul,'li','',t)); }
     if (key === 'portfolio'){
       const c = CONTENT.contact, lines = [c.phone && `문의 및 상담 ${c.phone}`, c.email, c.address].filter(Boolean);
-      if (lines.length){ const d = add(box,'div','contact'); lines.forEach((t,n) => { if (n) add(d,'br'); d.appendChild(document.createTextNode(t)); }); }
+      if (lines.length){ const d = add(box,'div','contact'); lines.forEach(t => add(d,'span','',t)); }
     }
     add(box,'div','how','드래그해서 둘러보기 · 스크롤을 채우면 이동');
     box.classList.add('show');
   },
-  gauge(){
-    const { at, trip, charge:c } = Tour, p = Math.round(Math.abs(c)*1000)/10, up = c < 0 || (at === LAST && !trip);
-    this.set('fill', (c < 0 ? -p : p), () => {
-      const fill = $('#gfill');
-      fill.style.height = p+'%'; fill.style.top = c < 0 ? 'auto' : '0'; fill.style.bottom = c < 0 ? '0' : 'auto';
-      $('#gknob').style.top = (c < 0 ? 100-p : p)+'%'; $('#gline').setAttribute('aria-valuenow', Math.round(p));
+  /* 상단 버튼 줄: 선택된 전시관 버튼은 1.5배 폭, 나머지는 그만큼 줄어든다.
+     스크롤하면 한 만큼 지금 버튼이 작아지고 가려는 버튼이 커지며, 이동이 시작되면 선택 색이 넘어간다 */
+  tabs(){
+    const { at, trip, charge } = Tour;
+    if (!at && !trip) return;                                     // 로비에서는 버튼 줄이 보이지 않는다
+    const sel = trip ? trip.to : at, c = trip ? 0 : Math.abs(charge), next = c ? clamp(at + Math.sign(charge), 0, LAST) : sel;
+    const big = 1.5, small = (LAST - big)/(LAST - 1);
+    const width = (i, s) => s === 0 ? 1 : i === s ? big : small;      // s: 선택 위치 (0 은 로비 → 전시관 버튼은 모두 같은 폭)
+    const k = lerp(sel === 0 ? 1 : 0, next === 0 ? 1 : 0, c);
+    $('#topbar').querySelectorAll('button').forEach(b => {
+      const i = +b.dataset.go;
+      this.set('on'+i, i === sel, v => { b.classList.toggle('on', v); if (v) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); });
+      if (i) this.set('w'+i, Math.round(lerp(width(i,sel), width(i,next), c)*1000)/1000, v => b.style.flexGrow = v);
+      else this.set('k', Math.round(k*1000)/1000, v => b.style.setProperty('--k', v));
     });
-    this.set('moving', !!trip, v => $('#gauge').classList.toggle('moving', v));
-    this.set('up', up, v => $('#gauge').classList.toggle('up', v));
-    this.set('label', trip ? `${NAMES[trip.to]}(으)로 이동 중` : up ? `↑ 이전 · ${NAMES[at-1]}` : `↓ 다음 · ${NAMES[at+1]}`, v => $('#glabel').textContent = v);
-    this.set('prev', at === 0 || !!trip, v => $('#gprev').disabled = v);
-    this.set('next', at === LAST || !!trip, v => $('#gnext').disabled = v);
   },
   update(zf){
-    const trip = Tour.trip, dest = NAV.active.destination, intro = STATE.intro;
-    if (intro > 4.9) this.set('in', true, () => { $('#menu').classList.add('in'); $('#gauge').classList.add('in'); });
-    this.set('meetBtn', !(intro > 4.9 && !trip && Tour.at === 0), v => $('#meet').hidden = v);
+    const trip = Tour.trip, intro = STATE.intro, away = Tour.at > 0 || !!trip;
+    if (intro > 4.9) this.set('in', true, () => $('#menu').classList.add('in'));
+    this.set('away', away, v => { $('#menu').classList.toggle('away', v); $('#topbar').classList.toggle('show', v); });
+    this.set('meetBtn', !(intro > 4.9 && !away), v => $('#meet').hidden = v);
     this.set('card', !trip && Tour.at > 0 ? Tour.at : -1, i => this.card(i));
-    this.set('compact', zf > .35, v => $('#menu').classList.toggle('compact', v));
-    this.set('on', dest, v => $('#menu').querySelectorAll('button').forEach(b => { const on = +b.dataset.go === v && v > 0; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); }));
-    this.set('hint', intro > 6.2 && Tour.at === 0 && !trip && !Meet.on, v => $('#hint').classList.toggle('show', v));
-    this.set('quiet', zf <= .35, v => $('#gauge').classList.toggle('quiet', v));       // 로비에서는 메뉴와 겹치지 않게 이름표를 숨긴다
-    this.gauge();
+    /* 로비에서 스크롤한 만큼 첫 전시관 메뉴가 채워진다 */
+    this.set('fill', away ? 0 : Math.round(Math.max(Tour.charge,0)*1000)/1000, v => $('#menu button[data-go="1"]').style.setProperty('--fill', v));
+    this.set('hint', intro > 6.2 && !away && !Meet.on, v => $('#hint').classList.toggle('show', v));
+    this.tabs();
   }
 };

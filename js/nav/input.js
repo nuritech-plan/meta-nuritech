@@ -7,15 +7,17 @@ const Input = {
 };
 function bindInput(){
   const track = $('#track');
-  $('#menu').querySelectorAll('button').forEach(b => b.addEventListener('click', () => jumpTo(+b.dataset.go)));
-  $('#brand').addEventListener('click', () => jumpTo(0));
-  $('#gprev').addEventListener('click', () => jumpTo(Tour.at-1));
-  $('#gnext').addEventListener('click', () => jumpTo(Tour.at+1));
+  document.querySelectorAll('#menu button, #topbar button').forEach(b => b.addEventListener('click', () => jumpTo(+b.dataset.go)));
   $('#meet').addEventListener('click', () => { STATE.intro = Math.max(STATE.intro, 99); Meet.set(!Meet.on); });
-  $('#sound').addEventListener('click', e => {
-    const on = Voice.toggle(), b = e.currentTarget; b.setAttribute('aria-pressed', on); b.textContent = on ? '음성 안내 끄기' : '음성 안내 켜기';
-    if (on){ if (STATE.zone < .2) Reception.greet(); else Voice.say(CONTENT.greeting); }
+  const sound = $('#sound'), showSound = () => { const t = Voice.on ? '음성 안내 끄기' : '음성 안내 켜기'; sound.classList.toggle('off', !Voice.on); sound.setAttribute('aria-label', t); sound.title = t; };
+  Voice.load(); showSound();
+  sound.addEventListener('click', () => {
+    Voice.unlocked = true;
+    const on = Voice.toggle(); showSound();
+    if (on && STATE.zone < .2) Reception.greet();
   });
+  /* 화면을 처음 누르면 소리를 낼 수 있게 된다 */
+  ['pointerup','touchend','keydown'].forEach(type => addEventListener(type, e => { if (!sound.contains(e.target)) Voice.unlock(); }, true));
 
   addEventListener('keydown', e => {
     if (Modal.isOpen){ if (e.key === 'Escape') Modal.close(); return; }

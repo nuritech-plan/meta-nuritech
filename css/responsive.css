@@ -1,39 +1,43 @@
 /* 화면 크기별 조정. 다른 CSS 보다 뒤에 불러와야 한다 */
-@media (min-width:901px){
-  #menu.compact{flex-direction:row;width:auto;right:auto;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);gap:6px}
-  #menu.compact button{display:flex;gap:9px;white-space:nowrap}
-  #menu.compact.in button:hover{transform:none}
-  #menu.compact button::after,#menu.compact button.on::after{top:auto;right:0;width:auto;height:0}
-  #menu.compact button.on::after{height:3px}
+/* 넓은 화면: 상단 버튼 줄을 가운데에 */
+@media (min-width:1000px){
+  #topbar{left:50%;right:auto;width:min(900px,calc(100% - 2 * (var(--gr) + var(--bar-h) + 14px)));transform:translate(-50%,-12px)}
+  #topbar.show{transform:translate(-50%,0)}
 }
-@media (min-width:901px) and (max-width:1180px){#menu.compact{top:calc(env(safe-area-inset-top,0px) + 62px)}}
 #tools button[hidden]{display:none}
+/* 넓은 화면의 전시 안내는 낮고 넓게: 가운데 두어도 전시물을 덜 가린다 */
+@media (min-width:901px) and (min-height:521px){
+  #card{width:min(660px,calc(100% - 2 * var(--gr)));padding:13px 24px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+  #card h2{margin:5px 0 3px;font-size:19px}
+  #card p{font-size:13px;line-height:1.6}
+  #card ul{margin-top:8px}
+  #card li{padding:2px 10px}
+  #card .contact{margin-top:8px;padding-top:7px;font-size:12px;line-height:1.6}
+  #card .contact span{display:inline-block;margin:0 8px}
+  #card .how{margin-top:6px}
+}
+@media (max-width:900px) and (max-height:700px){#menu{gap:4px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px)}#menu button{padding:7px 10px}}
 @media (max-width:900px){
-  #menu:not(.compact),#menu.compact{width:150px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);transform:none;gap:6px}
-  #menu button,#menu.compact button{padding:10px 12px;grid-template-columns:20px 1fr;column-gap:9px}
-  #menu button svg,#menu.compact button svg{width:20px;height:20px;grid-row:auto}
-  #menu button strong,#menu.compact button strong{font-size:12.5px}
+  #menu{width:150px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);transform:none;gap:6px}
+  #menu button{padding:10px 12px;grid-template-columns:20px 1fr;column-gap:9px}
+  #menu button svg{width:20px;height:20px;grid-row:auto}
+  #menu button strong{font-size:12.5px}
   #menu button span{display:none}
-  #menu.compact{flex-direction:row;width:auto;left:var(--gl);right:var(--gr);bottom:auto;top:calc(env(safe-area-inset-top,0px) + 64px);gap:4px}
-  #menu.compact button{flex:1;min-width:0;display:block;text-align:center;padding:8px 2px}
-  #menu.compact button svg{display:none}
-  #menu.compact button strong{font-size:11px;letter-spacing:-.04em}
-  #menu.compact button::after{top:auto;right:0;width:auto;height:0}
-  #menu.compact button.on::after{width:auto;height:2px}
   #hint{left:var(--gl);transform:none}
-  #card{padding:15px 17px}
+  #card{padding:14px 16px}
   #card h2{font-size:18px}
   #card p{font-size:12.5px}
+  body.meet #menu{opacity:0;visibility:hidden}
 }
-@media (max-width:480px){
-  #brand{gap:7px;padding:8px 10px 8px 9px}
-  #brand i{width:16px;height:16px}
-  #brand b{font-size:12px;letter-spacing:.14em}
-  #tools{gap:5px}
-  #tools button{font-size:11px;padding:8px 8px;white-space:nowrap}
+/* 좁은 화면: 로고 버튼은 로고만, 로비 쪽으로 스크롤하면 이름이 펼쳐진다 */
+@media (max-width:760px){
+  :root{--gl:max(8px, env(safe-area-inset-left, 0px)); --gr:max(8px, env(safe-area-inset-right, 0px))}
+  #topbar{gap:4px;right:calc(var(--gr) + var(--bar-h) + 4px)}
+  #topbar .tab{font-size:clamp(9.5px,2.85vw,13px);letter-spacing:-.05em;padding:0 1px}
+  #brand{width:calc(var(--bar-h) + var(--k,0) * 74px);padding:0;transition:width .16s ease-out,background-color .25s,color .25s;overflow:hidden}
+  #brand i{width:17px;height:17px}
+  #brand b{max-width:calc(var(--k,0) * 90px);margin-left:calc(var(--k,0) * 6px);margin-right:0;overflow:hidden;opacity:var(--k,0);font-size:11px;letter-spacing:.1em;transition:max-width .16s ease-out,margin .16s ease-out,opacity .16s}
+  #hint{font-size:11.5px}
 }
-@media (max-width:359px){#brand b{display:none}}
-@media (max-width:900px){body.meet #menu{opacity:0;visibility:hidden}}
-@media (max-width:900px) and (orientation:portrait){#gauge{top:41%;height:min(31vh,280px)}}
-@media (max-height:520px){#gauge{height:46vh}#card .how{display:none}#menu{gap:5px;width:170px}#menu button{padding:8px 12px}#menu button span{display:none}#card p,#card ul{display:none}#card{width:280px}}
+@media (max-height:520px){#card{padding:10px 16px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}#card .how,#card p,#card ul,#card .contact,#card .en{display:none}#card{width:auto;max-width:min(420px,70%)}#card h2{margin:0;font-size:15px}#menu{gap:5px;width:170px}#menu button{padding:8px 12px}#menu button span{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}

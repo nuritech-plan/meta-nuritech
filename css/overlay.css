@@ -6,7 +6,7 @@
 #modal .txt{padding:18px 22px 22px}
 #modal h3{margin:0 0 6px;font-size:19px;font-weight:500;word-break:keep-all}
 #modal p{margin:0 0 14px;color:var(--ink-soft);font-size:14px;line-height:1.7}
-#modal button{background:var(--ink);color:var(--ivory);border:0;border-radius:2px;padding:9px 18px;font-size:13px}
+#modal button{background:var(--btn-on);color:var(--ivory);border:0;border-radius:2px;padding:9px 18px;font-size:13px}
 
 #loader{position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:22px;background:var(--night);transition:opacity .8s;padding:0 var(--gl)}
 #loader.done{opacity:0;pointer-events:none}
