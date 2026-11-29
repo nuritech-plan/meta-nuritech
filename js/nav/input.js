@@ -14,7 +14,8 @@ function bindInput(){
   sound.addEventListener('click', () => {
     Voice.unlocked = true;
     const on = Voice.toggle(); showSound();
-    if (on && STATE.zone < .2) Reception.greet();
+    if (!on || Tour.trip) return;
+    if (Tour.at) Voice.hall(Tour.at); else Reception.greet();       // 켜면 지금 있는 곳의 안내를 다시 들려준다
   });
   /* 화면을 처음 누르면 소리를 낼 수 있게 된다 */
   ['pointerup','touchend','keydown'].forEach(type => addEventListener(type, e => { if (!sound.contains(e.target)) Voice.unlock(); }, true));

@@ -18,7 +18,7 @@ function normalizeContent(raw){
   const halls = {};
   for (const k of Object.keys(D.halls)){
     const h = obj(obj(r.halls)[k]), d = D.halls[k];
-    halls[k] = { title:need(h.title,d.title,60), text:str(h.text,d.text,300),
+    halls[k] = { title:need(h.title,d.title,60), text:str(h.text,d.text,300), guide:str(h.guide,'',1000),
       tags:Array.isArray(h.tags) ? h.tags.filter(t => typeof t === 'string' && t.trim()).slice(0,6).map(t => t.slice(0,20)) : d.tags.slice() };
   }
   const slots = (defs, given, key) => defs.map((d,i) => {

@@ -13,6 +13,7 @@
 #newslist h3{margin:7px 0 0;font-size:15px;font-weight:500;line-height:1.45;word-break:keep-all}
 #newslist img{display:block;width:100%;height:auto;margin-top:10px;border-radius:3px}
 #newslist p{margin:7px 0 0;font-size:13px;line-height:1.7;color:var(--ink-soft);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;user-select:text}
+#newslist .empty{padding:22px 0}
 #newslist .go{display:inline-block;margin-top:11px;background:rgba(106,75,255,.86);color:#fff;text-decoration:none;border-radius:2px;padding:8px 15px;font-size:12.5px}
 body.news-open #menu,body.news-open #hint{opacity:0;visibility:hidden}
 /* 휴대폰: 위아래 여백을 같게 두고 화면을 채운다 */

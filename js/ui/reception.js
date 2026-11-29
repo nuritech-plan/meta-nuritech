@@ -11,7 +11,9 @@ const Reception = {
   render(){
     const list = $('#newslist'), make = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; return el; };
     list.textContent = '';
-    for (const n of this.items()){
+    const items = this.items();
+    if (!items.length) list.appendChild(make('p','empty','아직 등록된 소식이 없습니다.'));
+    for (const n of items){
       const a = make('article');
       if (n.date) a.appendChild(make('time','',n.date.replaceAll('-','.')));
       if (n.title) a.appendChild(make('h3','',n.title));
@@ -21,9 +23,9 @@ const Reception = {
       list.appendChild(a);
     }
   },
-  /* 등록한 소식이 있을 때만 접수원 화면에 소식창을 연다 */
+  /* '소식' 버튼이나 접수원을 누르면 소식창을 연다 */
   show(on){
-    this.panel = on && this.items().length > 0;
+    this.panel = on;
     $('#news').hidden = !this.panel; document.body.classList.toggle('news-open', this.panel);
     if (this.panel){ $('#newshello').textContent = CONTENT.greeting; $('#newslist').scrollTop = 0; }
   },

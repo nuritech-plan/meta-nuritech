@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "greeting": "안녕하세요. 누리텍 메타오피스입니다.\n무엇을도와드릴까요?",
+  "greeting": "안녕하세요. 누리텍에 오신 것을 환영합니다.",
   "contact": {
     "phone": "070-8285-4679",
     "email": "plan@nuritech.co.kr",
@@ -110,78 +110,59 @@
   ],
   "portfolio": [
     {
+      "type": "s",
       "title": "주차안내시스템 연동 옥외용 DID",
       "desc": "옥외 환경 맞춤 디지털 사이니지",
-      "image": "",
-      "type": "s"
+      "image": ""
     },
     {
+      "type": "s",
       "title": "대구와룡시장 디지털 사이니지 비즈큐 공급",
       "desc": "전통시장 스마트상점 사이니지",
-      "image": "",
-      "type": "s"
+      "image": ""
     },
     {
+      "type": "w",
       "title": "포항시 국민여가캠핑장 웹사이트 및 예약관리시스템",
       "desc": "실시간 예약·관리 플랫폼",
-      "image": "",
-      "type": "w"
+      "image": ""
     },
     {
+      "type": "k",
       "title": "조달청 해외전자조달시스템 구축 현황 홍보용 키오스크",
       "desc": "현황 모니터링 키오스크",
-      "image": "",
-      "type": "k"
+      "image": ""
     },
     {
+      "type": "a",
       "title": "6PM 안드로이드용 모바일 어플리케이션 개발",
       "desc": "Android 모바일 앱",
-      "image": "",
-      "type": "a"
+      "image": ""
     },
     {
+      "type": "w",
       "title": "포항공과대학교 융합대학원 홈페이지",
       "desc": "대학원 공식 웹사이트",
-      "image": "",
-      "type": "w"
+      "image": ""
     },
     {
+      "type": "w",
       "title": "(주)더프라임 입점식쇼핑몰 농사프렌즈",
       "desc": "입점식 쇼핑몰 구축",
-      "image": "",
-      "type": "w"
+      "image": ""
     },
     {
+      "type": "s",
       "title": "대구 신매시장 스마트상점정보제공시스템",
       "desc": "시장 정보 제공 시스템",
-      "image": "",
-      "type": "s"
+      "image": ""
     },
     {
+      "type": "w",
       "title": "포항공과대학교 창의적미래기계기술사업단 홈페이지",
       "desc": "사업단 공식 웹사이트",
-      "image": "",
-      "type": "w"
+      "image": ""
     }
   ],
-  "news": [
-    {
-      "date": "2026-11-29",
-      "title": "META 성당을 소개 합니다.",
-      "body": "바쁜 일상 속에서 잠시 멈춰 서서 마음을 가라앉히고 싶을 때, \n성당의 고요한 시간이 큰 위로가 되곤 합니다.",
-      "image": "",
-      "link": "https://cathedral-zhtn.onrender.com",
-      "linkLabel": "",
-      "hidden": false
-    },
-    {
-      "date": "2026-11-29",
-      "title": "소리를 키우시면 안내메시지를 들으실수 있습니다.",
-      "body": "오른쪽 위 소리 버튼을 누르면 소리를 끄실수 있어요.",
-      "image": "",
-      "link": "",
-      "linkLabel": "",
-      "hidden": false
-    }
-  ]
+  "news": []
 }

@@ -19,6 +19,7 @@ const HUD = {
       if (lines.length){ const d = add(box,'div','contact'); lines.forEach(t => add(d,'span','',t)); }
     }
     add(box,'div','how','드래그해서 둘러보기 · 스크롤을 채우면 이동');
+    add(box,'div','listen','화면을 한 번 누르면 음성 안내가 나옵니다');
     box.classList.add('show');
   },
   /* 상단 버튼 줄: 선택된 전시관 버튼은 1.5배 폭, 나머지는 그만큼 줄어든다.
@@ -46,6 +47,7 @@ const HUD = {
     /* 로비에서 스크롤한 만큼 첫 전시관 메뉴가 채워진다 */
     this.set('fill', away ? 0 : Math.round(Math.max(Tour.charge,0)*1000)/1000, v => $('#menu button[data-go="1"]').style.setProperty('--fill', v));
     this.set('hint', intro > 6.2 && !away && !Meet.on, v => $('#hint').classList.toggle('show', v));
+    this.set('voiceWait', !!Voice.waiting, v => document.body.classList.toggle('voice-wait', v));
     this.tabs();
   }
 };
