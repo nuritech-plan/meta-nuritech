@@ -1,0 +1,62 @@
+/* 화면 위 안내 요소: 로고, 도구, 메뉴, 전시 안내, 게이지, 말풍선 */
+#brand{position:fixed;z-index:5;left:var(--gl);top:calc(env(safe-area-inset-top,0px) + 14px);display:flex;align-items:center;gap:10px;background:var(--glass);color:var(--ink);border:0;border-radius:2px;padding:9px 16px 9px 12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#brand i{width:20px;height:20px;border-radius:50% 3px 50% 3px;background:linear-gradient(135deg,#b9a4ff,#5a39e8)}
+#brand b{font:500 15px/1 var(--f-display);letter-spacing:.26em}
+#tools{position:fixed;z-index:5;right:var(--gr);top:calc(env(safe-area-inset-top,0px) + 14px);display:flex;gap:8px}
+#tools button{background:var(--glass);color:var(--ink);border:0;border-radius:2px;padding:8px 13px;font-size:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#tools button[aria-pressed="true"]{background:var(--ink);color:var(--ivory)}
+
+#menu{position:fixed;z-index:4;right:var(--gr);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;width:248px}
+#menu button{position:relative;display:grid;grid-template-columns:38px 1fr;align-items:center;column-gap:14px;text-align:left;background:var(--glass);color:var(--ink);border:0;border-radius:3px;padding:17px 18px;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 14px 34px rgba(20,12,4,.22);
+  transform:translateX(calc(100% + 60px));opacity:0;
+  transition:transform .85s cubic-bezier(.16,1,.3,1),opacity .5s,background .25s,color .25s,padding .45s}
+#menu button svg{width:38px;height:38px;fill:none;stroke:var(--brass);stroke-width:1.4;grid-row:span 2;transition:width .45s,height .45s}
+#menu button strong{font-weight:500;font-size:16px;letter-spacing:-.01em;white-space:nowrap}
+#menu button span{font:400 10px/1.6 var(--f-display);letter-spacing:.22em;color:var(--ink-soft)}
+#menu button::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:var(--brass);transition:width .3s}
+#menu.in button{transform:none;opacity:1}
+#menu.in button:nth-child(2){transition-delay:.12s,.12s,0s,0s,0s}
+#menu.in button:nth-child(3){transition-delay:.24s,.24s,0s,0s,0s}
+#menu.in button:nth-child(4){transition-delay:.36s,.36s,0s,0s,0s}
+#menu.in button:hover{background:var(--ink);color:var(--ivory);transform:translateX(-8px);transition-delay:0s}
+#menu.in button:hover span{color:#cfc6e0}
+#menu button.on{background:var(--ink);color:var(--ivory)}
+#menu button.on span{color:#cfc6e0}
+#menu button.on::after{width:3px}
+#menu.compact{width:190px}
+#menu.compact button{padding:10px 14px;grid-template-columns:22px 1fr;column-gap:12px}
+#menu.compact button svg{width:22px;height:22px;grid-row:auto}
+#menu.compact button strong{font-size:13px}
+#menu.compact button span{display:none}
+
+#card{position:fixed;z-index:3;left:var(--gl);bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:min(400px,calc(100% - var(--gl) - var(--gr)));background:var(--glass);color:var(--ink);padding:20px 22px;border-radius:3px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:opacity .45s,transform .6s cubic-bezier(.16,1,.3,1);opacity:0;transform:translateY(24px);pointer-events:none}
+#card.show{opacity:1;transform:none;pointer-events:auto}
+#card .en{font:500 10px/1 var(--f-display);letter-spacing:.3em;color:var(--brass)}
+#card h2{margin:8px 0 6px;font-weight:500;font-size:22px;letter-spacing:-.02em;text-wrap:balance}
+#card p{margin:0;font-size:13.5px;line-height:1.7;color:var(--ink-soft);word-break:keep-all}
+#card ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0}
+#card li{font-size:12px;padding:4px 10px;border:1px solid rgba(23,20,38,.18);border-radius:20px}
+#card .contact{margin-top:12px;padding-top:12px;border-top:1px solid rgba(23,20,38,.15);font-size:12.5px;line-height:1.8;user-select:text}
+
+#card .how{margin-top:12px;font-size:11.5px;color:var(--brass)}
+
+/* 오른쪽 세로 게이지: 다음 위치까지 필요한 스크롤 양 */
+#gauge{position:fixed;z-index:4;right:var(--gr);top:50%;transform:translateY(-50%);width:30px;height:min(44vh,360px);display:flex;flex-direction:column;align-items:center;background:var(--glass);border-radius:15px;box-shadow:0 10px 28px rgba(20,12,4,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+#gauge.in{opacity:1;visibility:visible}
+#gauge button{width:30px;height:32px;flex:none;border:0;background:none;color:var(--ink);padding:0;font-size:11px;line-height:1}
+#gauge button:disabled{opacity:.22;cursor:default}
+#gline{position:relative;flex:1;width:6px;border-radius:3px;background:rgba(23,20,38,.15)}
+#gfill{position:absolute;left:0;width:100%;height:0;border-radius:3px;background:linear-gradient(180deg,#c8a468,#6a4bff)}
+#gknob{position:absolute;left:50%;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:3px solid var(--violet);box-shadow:0 0 12px rgba(106,75,255,.55)}
+#gauge.moving #gknob{opacity:0}
+#glabel{position:absolute;right:0;top:calc(100% + 9px);white-space:nowrap;font-size:11.5px;color:var(--ink);background:var(--glass);border-radius:20px;padding:5px 11px;box-shadow:0 6px 18px rgba(20,12,4,.2)}
+#gauge.up #glabel{top:auto;bottom:calc(100% + 9px)}
+#gauge.quiet #glabel{display:none}
+#menu:not(.compact){right:calc(var(--gr) + 44px)}
+
+#hint{position:fixed;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);font-size:12px;color:var(--ink);background:var(--glass);padding:8px 16px;border-radius:30px;white-space:nowrap;opacity:0;transition:opacity .5s;pointer-events:none}
+#hint.show{opacity:1}
+#hint::after{content:"↓";display:inline-block;margin-left:8px;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+#bubble{position:fixed;z-index:3;left:0;top:0;transform:translate(-50%,-100%);background:var(--ivory);color:var(--ink);font-size:13.5px;line-height:1.55;padding:11px 16px;border-radius:16px 16px 4px 16px;box-shadow:0 10px 30px rgba(20,12,4,.25);width:max-content;max-width:min(260px,70vw);word-break:keep-all;opacity:0;transition:opacity .4s;pointer-events:none}
+#bubble.show{opacity:1}
