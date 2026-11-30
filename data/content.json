@@ -192,12 +192,21 @@
   "slideBanners": [
     {
       "date": "2026-11-30",
+      "title": "",
+      "body": "",
+      "image": "uploads/20261130014243-d91de015.jpg",
+      "link": "",
+      "linkLabel": "",
+      "hidden": false
+    },
+    {
+      "date": "2026-11-30",
       "title": "슬라이드 ",
       "body": "대형 디스플래이",
       "image": "uploads/20261130014221-d1cd0e74.jpg",
       "link": "",
       "linkLabel": "",
-      "hidden": true
+      "hidden": false
     },
     {
       "date": "2026-11-30",
@@ -222,15 +231,6 @@
       "title": "",
       "body": "",
       "image": "uploads/20261130014233-7afb7ba7.jpg",
-      "link": "",
-      "linkLabel": "",
-      "hidden": false
-    },
-    {
-      "date": "2026-11-30",
-      "title": "",
-      "body": "",
-      "image": "uploads/20261130014243-d91de015.jpg",
       "link": "",
       "linkLabel": "",
       "hidden": false
