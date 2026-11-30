@@ -1,6 +1,6 @@
 'use strict';
 /* 등록 내용의 형식 검사. 홈페이지와 관리 페이지가 함께 쓴다 */
-const SIGNAGE_MAX = 40, NEWS_MAX = 60;
+const SIGNAGE_MAX = 40, NEWS_MAX = 60, STAND_MAX = 3, SLIDE_MAX = 20;
 function safeImage(path){
   return typeof path === 'string' && /^(uploads|images)\/[^\\?#<>"']+\.(jpe?g|png|webp|gif)$/i.test(path) && !path.includes('..') ? path : '';
 }
@@ -28,6 +28,12 @@ function normalizeContent(raw){
     return item;
   });
   const c = obj(r.contact);
+  /* 알림 글과 베너의 공통 항목 */
+  const post = n => ({
+    date: /^\d{4}-\d{2}-\d{2}$/.test(n.date) ? n.date : '', title:str(n.title,'',100), body:str(n.body,'',3000),
+    image:safeImage(n.image), link:safeLink(n.link), linkLabel:str(n.linkLabel,'',40), hidden:n.hidden === true });
+  /* 베너는 사진이 있어야 한다 */
+  const banners = (v, max) => list(v).map(obj).map(post).filter(b => b.image).slice(0,max);
   return {
     version: 1,
     greeting: need(r.greeting, D.greeting, 120),
@@ -37,9 +43,8 @@ function normalizeContent(raw){
     kiosk: slots(D.kiosk, r.kiosk, 'name'),
     software: slots(D.software, r.software, 'title'),
     portfolio: slots(D.portfolio, r.portfolio, 'title'),
-    news: list(r.news).map(obj).slice(0,NEWS_MAX).map(n => ({
-      date: /^\d{4}-\d{2}-\d{2}$/.test(n.date) ? n.date : '', title:str(n.title,'',100), body:str(n.body,'',3000),
-      image:safeImage(n.image), link:safeLink(n.link), linkLabel:str(n.linkLabel,'',40), hidden:n.hidden === true }))
-      .filter(n => n.title.trim() || n.body.trim())
+    news: list(r.news).map(obj).slice(0,NEWS_MAX).map(post).filter(n => n.title.trim() || n.body.trim()),
+    standBanners: banners(r.standBanners, STAND_MAX),
+    slideBanners: banners(r.slideBanners, SLIDE_MAX)
   };
 }

@@ -6,7 +6,7 @@ const Meet = {
     if (this.on === on) return;
     this.on = on; document.body.classList.toggle('meet', on);
     if (on){ Look.reset(); Tour.charge = 0; }
-    const b = $('#meet'); b.setAttribute('aria-pressed', on); b.textContent = on ? '로비 전체 보기' : '소식';
+    const b = $('#meet'); b.setAttribute('aria-pressed', on); b.textContent = on ? '로비 전체 보기' : '알림';
     if (on) Reception.greet();
     bus.emit('meet', on);
   },

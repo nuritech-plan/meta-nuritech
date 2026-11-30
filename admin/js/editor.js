@@ -1,7 +1,7 @@
 'use strict';
 /* 내용 편집 화면. 새 항목 종류를 만들면 TABS 에 탭을, 아래에 그리는 함수를 더한다 */
-const Editor = { gh:null, vaultShared:false, draft:null, sha:null, dirty:false, tab:'news', panel:null, status:null, saveButton:null };
-const TABS = [['guide','음성 안내'],['news','접수원 소식'],['signage','디지털 사이니지'],['kiosk','키오스크'],['software','소프트웨어'],['portfolio','포트폴리오'],['basic','기본 정보'],['security','보안']];
+const Editor = { gh:null, vaultShared:false, draft:null, sha:null, dirty:false, tab:'news', sub:'stand', panel:null, status:null, saveButton:null };
+const TABS = [['guide','음성 안내'],['news','알림'],['signage','디지털 사이니지'],['kiosk','키오스크'],['software','소프트웨어'],['portfolio','포트폴리오'],['basic','기본 정보'],['security','보안']];
 const jsonPath = () => Editor.gh.root + 'data/content.json';
 function touched(){ Editor.dirty = true; Editor.saveButton.disabled = false; say(Editor.status, '저장하지 않은 변경이 있습니다.'); }
 
@@ -50,29 +50,74 @@ function hallTexts(key, name){
 }
 const askWhere = () => el('p', { class:'hint' }, '이 전시관의 제목, 설명, 음성 안내 글은 "음성 안내" 탭에서 바꿉니다.');
 
+/* ── 알림: 글과 베너 ── */
+const today = () => { const now = new Date(), pad = n => String(n).padStart(2,'0'); return `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`; };
+const blank = (image='') => ({ date:today(), title:'', body:'', image, link:'', linkLabel:'', hidden:false });
+function postFields(n){
+  const hide = el('input', { type:'checkbox', checked:n.hidden, onchange:() => { n.hidden = hide.checked; touched(); } });
+  return [field('날짜', n, 'date', { type:'date' }), field('제목', n, 'title', { max:100 }), field('내용', n, 'body', { area:true, max:3000 }),
+    field('연결 주소 (선택)', n, 'link', { max:800, placeholder:'https://forms.gle/…' }), field('연결 버튼 이름 (선택)', n, 'linkLabel', { max:40, placeholder:'신청서 작성하기' }),
+    el('label', {}, hide, '홈페이지에서 숨기기')];
+}
+function postView(){
+  const list = Editor.draft.news;
+  return [el('h2', {}, '알림 글'),
+    el('p', { class:'hint' }, '홈페이지에서 오른쪽 위 \"알림\" 버튼이나 접수원을 누르면 날짜가 새로운 순서로 목록이 보입니다. 제목과 내용이 모두 빈 글은 저장되지 않습니다. 구글 설문지·신청서 주소는 \"연결 주소\"에 넣으세요. 베너의 내용은 위의 베너 칸에서 등록하며, 이 목록에는 나오지 않습니다.'),
+    el('p', {}, el('button', { type:'button', class:'dark', disabled:list.length >= NEWS_MAX, onclick:() => { list.unshift(blank()); touched(); render(); } }, '새 알림 쓰기')),
+    el('div', { class:'cards' }, list.map((n,i) => el('div', { class:'card' }, el('div', {}, photo(n, { empty:'사진 없이 등록 가능' }), orderTools(list, i, '알림')), el('div', {}, postFields(n))))),
+    !list.length && el('p', { class:'hint' }, '아직 등록한 알림 글이 없습니다.')].flat();
+}
+const BANNER_KINDS = {
+  stand:{ key:'standBanners', name:'세로 베너', max:STAND_MAX, ratio:1/3, size:'권장 이미지 비율  가로 1 : 세로 3  (예: 600×1800)',
+    where:'로비 왼쪽, 접수원 앞쪽에 세우는 입간판입니다. 위에서부터 왼쪽 → 오른쪽 순서로 섭니다.', none:'등록한 세로 베너가 없으면 입간판은 하나도 보이지 않습니다.' },
+  slide:{ key:'slideBanners', name:'슬라이드 베너', max:SLIDE_MAX, ratio:4/3, size:'권장 이미지 비율  가로 4 : 세로 3  (예: 1200×900)',
+    where:'접수원 옆 뒷벽의 대형 디스플레이에 위에서부터 순서대로 넘어갑니다.', none:'등록한 슬라이드 베너가 없으면 디스플레이가 사라지고, 뒷벽의 회사 간판이 다시 크게(표어까지) 보입니다.' }
+};
+/* 홈페이지에 보이는 모습 그대로의 미리 보기: 가로폭에 맞추고, 세로로 길면 위쪽부터 */
+function bannerPhoto(item, kind, ratio){
+  const frame = el('div', { class:'bthumb ' + kind }), note = el('p', { class:'hint' });
+  const img = el('img', { src:imageUrl(item.image), alt:'등록한 베너' });
+  img.addEventListener('load', () => {
+    const r = img.naturalWidth/img.naturalHeight, size = `올린 사진 ${img.naturalWidth}×${img.naturalHeight}`;
+    note.textContent = Math.abs(r/ratio - 1) < .03 ? `${size} · 권장 비율에 맞습니다.` : r < ratio ? `${size} · 세로로 길어 위쪽부터 보이고 아래가 잘립니다.` : `${size} · 낮은 사진이라 위아래에 여백이 생깁니다.`;
+  });
+  img.addEventListener('error', () => { frame.textContent = '저장한 사진이 홈페이지에 반영되는 중입니다.'; });
+  frame.append(img);
+  const input = el('input', { type:'file', accept:'image/jpeg,image/png,image/webp,image/gif', onchange:async () => {
+    if (!input.files[0]) return;
+    try { item.image = await prepareImage(input.files[0], BANNER_SIZE); touched(); render(); } catch (err){ say(Editor.status, err.message, 'error'); }
+  } });
+  return el('div', {}, frame, note, el('div', { class:'cardtools' }, el('label', { class:'file' }, input, el('span', { class:'btn' }, '사진 바꾸기'))));
+}
+function bannerView(kind){
+  const o = BANNER_KINDS[kind], list = Editor.draft[o.key], full = list.length >= o.max;
+  const input = el('input', { type:'file', multiple:true, disabled:full, accept:'image/jpeg,image/png,image/webp,image/gif', onchange:async () => {
+    const files = [...input.files], room = o.max - list.length;
+    for (const f of files.slice(0,room)){ try { say(Editor.status, `사진 준비 중: ${f.name}`); list.push(blank(await prepareImage(f, BANNER_SIZE))); touched(); } catch (err){ alert(`${f.name}: ${err.message}`); } }
+    render(); if (files.length > room) alert(`${o.name}는 ${o.max}개까지 등록할 수 있어 ${room}장만 넣었습니다.`);
+  } });
+  return [el('h2', {}, `${o.name} (${list.length}/${o.max})`),
+    el('p', { class:'ratio' }, o.size),
+    el('p', { class:'hint' }, `${o.where} ${o.none}`),
+    el('p', { class:'hint' }, '누르면: 제목이나 내용이 있으면 알림 창에 그 베너의 내용이 열립니다(연결 주소가 있으면 버튼으로 보입니다). 제목과 내용 없이 연결 주소만 있으면 바로 그 주소가 열립니다. 둘 다 없으면 이미지만 크게 보입니다.'),
+    el('p', {}, el('label', { class:'file' }, input, el('span', { class:'btn' + (full ? ' off' : '') }, full ? `${o.max}개를 모두 등록했습니다` : '베너 사진 올려서 추가'))),
+    el('div', { class:'cards' }, list.map((b,i) => el('div', { class:'card' }, el('div', {}, bannerPhoto(b, kind, o.ratio), orderTools(list, i, '베너')), el('div', {}, postFields(b))))),
+    !list.length && el('p', { class:'hint' }, `아직 등록한 ${o.name}가 없습니다.`)].filter(Boolean);
+}
+
 /* ── 탭별 화면 ── */
 const VIEWS = {
   guide(){
     return [el('h2', {}, '접수원 인사말'),
-      el('p', { class:'hint' }, '로비의 말풍선, 소식창 첫 줄, 음성 안내에 쓰입니다. 줄을 바꾼 대로 보입니다. 휴대폰은 말풍선이 좁으니 40자 안팎을 권장합니다. 비우고 저장하면 기본 인사말로 돌아갑니다.'),
+      el('p', { class:'hint' }, '로비의 말풍선, 알림창 첫 줄, 음성 안내에 쓰입니다. 줄을 바꾼 대로 보입니다. 휴대폰은 말풍선이 좁으니 40자 안팎을 권장합니다. 비우고 저장하면 기본 인사말로 돌아갑니다.'),
       el('div', { class:'card plain' }, el('div', {}, field('인사말', Editor.draft, 'greeting', { area:true, max:120 }))),
       ...[['signage','디지털 사이니지'],['kiosk','키오스크'],['software','소프트웨어'],['portfolio','포트폴리오']].flatMap(([key,name]) => hallTexts(key, name))];
   },
+  /* 알림: 세로 베너, 슬라이드 베너, 알림 글을 나눠서 등록한다 */
   news(){
-    const list = Editor.draft.news;
-    return [el('h2', {}, '접수원 소식'),
-      el('p', { class:'hint' }, '홈페이지에서 오른쪽 위 "소식" 버튼이나 접수원을 누르면 날짜가 새로운 순서로 보입니다. 제목과 내용이 모두 빈 소식은 저장되지 않습니다. 구글 설문지·신청서 주소는 "연결 주소"에 넣으세요.'),
-      el('p', {}, el('button', { type:'button', class:'dark', disabled:list.length >= NEWS_MAX, onclick:() => {
-        const now = new Date(), pad = n => String(n).padStart(2,'0');
-        list.unshift({ date:`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`, title:'', body:'', image:'', link:'', linkLabel:'', hidden:false }); touched(); render(); } }, '새 소식 쓰기')),
-      el('div', { class:'cards' }, list.map((n,i) => {
-        const hide = el('input', { type:'checkbox', checked:n.hidden, onchange:() => { n.hidden = hide.checked; touched(); } });
-        return el('div', { class:'card' }, el('div', {}, photo(n, { empty:'사진 없이 등록 가능' }), orderTools(list, i, '소식')),
-          el('div', {}, field('날짜', n, 'date', { type:'date' }), field('제목', n, 'title', { max:100 }), field('내용', n, 'body', { area:true, max:3000 }),
-            field('연결 주소 (선택)', n, 'link', { max:800, placeholder:'https://forms.gle/…' }), field('연결 버튼 이름 (선택)', n, 'linkLabel', { max:40, placeholder:'신청서 작성하기' }),
-            el('label', {}, hide, '홈페이지에서 숨기기')));
-      })),
-      !list.length && el('p', { class:'hint' }, '아직 등록한 소식이 없습니다. 홈페이지의 소식창에는 "아직 등록된 소식이 없습니다."라고 보입니다.')];
+    const kinds = [['stand','세로 베너 (입간판)', Editor.draft.standBanners.length],['slide','슬라이드 베너 (벽 디스플레이)', Editor.draft.slideBanners.length],['post','알림 글', Editor.draft.news.length]];
+    const subs = el('div', { class:'subtabs', role:'tablist' }, kinds.map(([id,name,count]) => el('button', { type:'button', role:'tab', 'data-sub':id, 'aria-selected':String(Editor.sub === id), onclick:() => { Editor.sub = id; render(); scrollTo(0,0); } }, `${name} ${count}`)));
+    return [subs, Editor.sub === 'post' ? postView() : bannerView(Editor.sub)];
   },
   signage(){
     const list = Editor.draft.signage;
@@ -120,11 +165,13 @@ function render(){
   scrollTo(0, y);
 }
 async function save(){
-  const bad = Editor.draft.news.findIndex(n => n.link.trim() && !safeLink(n.link));
-  if (bad >= 0) return say(Editor.status, `소식 ${bad+1}번째의 연결 주소는 https:// 로 시작해야 합니다.`, 'error');
+  for (const [list, name] of [[Editor.draft.standBanners,'세로 베너'],[Editor.draft.slideBanners,'슬라이드 베너'],[Editor.draft.news,'알림 글']]){
+    const bad = list.findIndex(n => n.link.trim() && !safeLink(n.link));
+    if (bad >= 0) return say(Editor.status, `${name} ${bad+1}번째의 연결 주소는 https:// 로 시작해야 합니다.`, 'error');
+  }
   Editor.saveButton.disabled = true; say(Editor.status, '저장하는 중입니다…');
   const clean = normalizeContent(Editor.draft), root = Editor.gh.root;
-  const used = [...clean.signage, ...clean.kiosk, ...clean.software, ...clean.portfolio, ...clean.news].map(x => x.image);
+  const used = [...clean.signage, ...clean.kiosk, ...clean.software, ...clean.portfolio, ...clean.news, ...clean.standBanners, ...clean.slideBanners].map(x => x.image);
   const fresh = [...new Set(used)].filter(p => Pending.has(p) && !Pending.get(p).saved);
   const text = JSON.stringify(clean,null,2) + '\n';
   const files = [...fresh.map(p => ({ path:root+p, base64:Pending.get(p).base64 })), { path:jsonPath(), text }];

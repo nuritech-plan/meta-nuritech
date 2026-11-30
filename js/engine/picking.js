@@ -1,5 +1,5 @@
 'use strict';
-/* 화면의 한 점이 누를 수 있는 물체(접수원, 전시 화면) 위인지 찾는다 */
+/* 화면의 한 점이 누를 수 있는 물체(접수원, 베너, 전시 화면) 위인지 찾는다 */
 let ray = null;
 function pick(e){
   if (!ray) ray = new THREE.Raycaster();
@@ -11,5 +11,7 @@ function pick(e){
 /* 물체를 눌렀을 때의 동작. 새 종류를 만들면 여기에 더한다 */
 function activate(obj){
   if (obj.userData.act === 'greet') Meet.set(true);
+  else if (obj.userData.act === 'banner') BannerUI.open(obj.userData.banner);
+  else if (obj.userData.act === 'slide') BannerUI.open(Banners.current());
   else if (obj.userData.view) Modal.open(obj.userData.view);
 }

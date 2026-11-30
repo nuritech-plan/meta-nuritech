@@ -26,7 +26,7 @@ function bindInput(){
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const el = e.target.closest ? e.target : null;
     if (el && (e.key === ' ' || e.key === 'Enter') && el.closest('button,a')) return;
-    if (el && el.closest('[data-scroll]')) return;            // 소식 목록 안에서는 목록을 스크롤
+    if (el && el.closest('[data-scroll]')) return;            // 알림 목록 안에서는 목록을 스크롤
     NAV.active.key(e);
   });
 

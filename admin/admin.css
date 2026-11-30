@@ -48,6 +48,14 @@ section.panel{max-width:1000px;margin:0 auto;padding:6px 20px 80px}
 .card label:last-child{margin-bottom:0}
 .thumb{aspect-ratio:16/10;background:#efeae0;border:1px dashed var(--line);border-radius:5px;display:grid;place-items:center;overflow:hidden;font-size:12.5px;color:var(--soft);text-align:center;padding:6px;margin-bottom:8px}
 .thumb img{width:100%;height:100%;object-fit:contain}
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.subtabs button[aria-selected=true]{background:var(--violet);border-color:var(--violet);color:#fff}
+.ratio{display:inline-block;margin:0 0 10px;padding:7px 12px;border-radius:5px;background:#ece8ff;color:#2f1d8f;font-weight:600;font-size:13.5px;white-space:pre-wrap}
+.bthumb{display:flex;flex-direction:column;overflow:hidden;background:#eef1f6;border:1px dashed var(--line);border-radius:5px;margin-bottom:8px;font-size:12.5px;color:var(--soft);text-align:center}
+.bthumb.stand{aspect-ratio:1/3;width:140px}
+.bthumb.slide{aspect-ratio:4/3;width:100%}
+.bthumb img{display:block;flex:none;width:100%;height:auto;margin:auto 0}
+.btn.off{opacity:.45;cursor:default}
 .cardtools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .file input{position:absolute;width:1px;height:1px;opacity:0}
 .file{position:relative;margin:0;font-weight:400}

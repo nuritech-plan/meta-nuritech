@@ -24,5 +24,7 @@ const DEFAULT_CONTENT = {
     ['s','대구 신매시장 스마트상점정보제공시스템','시장 정보 제공 시스템'],
     ['w','포항공과대학교 창의적미래기계기술사업단 홈페이지','사업단 공식 웹사이트']
   ].map(([type,title,desc]) => ({ type, title, desc, image:'' })),
-  news: []
+  news: [],
+  standBanners: [],
+  slideBanners: []
 };
