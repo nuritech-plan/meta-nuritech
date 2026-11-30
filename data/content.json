@@ -172,20 +172,29 @@
   "standBanners": [
     {
       "date": "2026-11-30",
-      "title": "테스트",
-      "body": "어서오세요.",
-      "image": "uploads/20261130004106-2cf9837a.jpg",
-      "link": "",
-      "linkLabel": "",
-      "hidden": true
+      "title": "언제든 갈수 있는 성당을 오픈하였습니다.",
+      "body": "바쁜 일상 속에서 잠시 멈춰 서서 마음을 가라앉히고 싶을 때, \n성당의 고요한 시간이 큰 위로가 되곤 합니다.",
+      "image": "uploads/20261130015213-f95e6143.jpg",
+      "link": "https://cathedral-zhtn.onrender.com",
+      "linkLabel": "메타 성당",
+      "hidden": false
     },
     {
       "date": "2026-11-30",
-      "title": "언제든 갈수 있는 성당을 오픈하였습니다.",
-      "body": "바쁜 일상 속에서 잠시 멈춰 서서 마음을 가라앉히고 싶을 때, \n성당의 고요한 시간이 큰 위로가 되곤 합니다.",
-      "image": "uploads/20261130014023-7bbc9ded.jpg",
-      "link": "https://cathedral-zhtn.onrender.com",
-      "linkLabel": "메타 성당",
+      "title": "테스트",
+      "body": "600×1800 크기 이미지 만들어줘. 입간판에 쓸꺼야.",
+      "image": "uploads/20261130015546-5f4f89c5.jpg",
+      "link": "",
+      "linkLabel": "",
+      "hidden": false
+    },
+    {
+      "date": "2026-11-30",
+      "title": "",
+      "body": "",
+      "image": "uploads/20261130015555-15ed3e55.jpg",
+      "link": "",
+      "linkLabel": "",
       "hidden": false
     }
   ],
@@ -193,7 +202,7 @@
     {
       "date": "2026-11-30",
       "title": "",
-      "body": "",
+      "body": "1200×900 크기로 이미지 만들어줘. ",
       "image": "uploads/20261130014243-d91de015.jpg",
       "link": "",
       "linkLabel": "",
