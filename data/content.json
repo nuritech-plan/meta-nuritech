@@ -177,7 +177,7 @@
       "image": "uploads/20261130004106-2cf9837a.jpg",
       "link": "",
       "linkLabel": "",
-      "hidden": false
+      "hidden": true
     }
   ],
   "slideBanners": [
@@ -188,7 +188,7 @@
       "image": "uploads/20261130004151-f96d9829.jpg",
       "link": "",
       "linkLabel": "",
-      "hidden": false
+      "hidden": true
     }
   ]
 }
