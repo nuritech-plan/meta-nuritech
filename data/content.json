@@ -202,24 +202,6 @@
     {
       "date": "2026-11-30",
       "title": "",
-      "body": "1200×900 크기로 이미지 만들어줘. ",
-      "image": "uploads/20261130014243-d91de015.jpg",
-      "link": "",
-      "linkLabel": "",
-      "hidden": false
-    },
-    {
-      "date": "2026-11-30",
-      "title": "슬라이드 ",
-      "body": "대형 디스플래이",
-      "image": "uploads/20261130014221-d1cd0e74.jpg",
-      "link": "",
-      "linkLabel": "",
-      "hidden": false
-    },
-    {
-      "date": "2026-11-30",
-      "title": "",
       "body": "",
       "image": "uploads/20261130014210-7623e868.jpg",
       "link": "",
@@ -229,8 +211,26 @@
     {
       "date": "2026-11-30",
       "title": "",
+      "body": "1200×900 크기로 이미지 만들어줘. ",
+      "image": "uploads/20261130014243-d91de015.jpg",
+      "link": "",
+      "linkLabel": "",
+      "hidden": false
+    },
+    {
+      "date": "2026-11-30",
+      "title": "",
       "body": "",
       "image": "uploads/20261130014227-2f127dc7.jpg",
+      "link": "",
+      "linkLabel": "",
+      "hidden": false
+    },
+    {
+      "date": "2026-11-30",
+      "title": "슬라이드 ",
+      "body": "대형 디스플래이",
+      "image": "uploads/20261130014221-d1cd0e74.jpg",
       "link": "",
       "linkLabel": "",
       "hidden": false
