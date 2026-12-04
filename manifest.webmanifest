@@ -1,7 +1,7 @@
 {
-  "name": "NURITECH 가상 오피스",
+  "name": "NURITECH 메타 오피스",
   "short_name": "NURITECH",
-  "description": "NURITECH 3D 가상 오피스 · 디지털 사이니지, 키오스크, 소프트웨어",
+  "description": "NURITECH 3D 메타 오피스 · 디지털 사이니지, 키오스크, 소프트웨어",
   "lang": "ko",
   "id": "./",
   "start_url": "./",

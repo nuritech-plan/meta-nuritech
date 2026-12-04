@@ -35,9 +35,9 @@ function buildAndroid(){
   const root = new THREE.Group();
   const shell = phy({ color:'#e8ddcf', roughness:.2, metalness:.2, clearcoat:1, clearcoatRoughness:.08 });
   const face  = phy({ color:'#eee4d8', roughness:.13, metalness:.14, clearcoat:1, clearcoatRoughness:.05, iridescence:.22, iridescenceIOR:1.35 });
-  const navy  = phy({ color:'#221d45', roughness:.22, metalness:.45, clearcoat:1, clearcoatRoughness:.08 });
+  const navy  = phy({ color:'#6446e8', roughness:.22, metalness:.45, clearcoat:1, clearcoatRoughness:.08 });
   const gold  = std({ color:'#cfae74', metalness:1, roughness:.26 });
-  const dark  = std({ color:'#2a2732', metalness:.75, roughness:.34 });
+  const dark  = std({ color:'#6446e8', metalness:.75, roughness:.34 });
   const light = glowMat('#a996ff', 1.4);
   const ring = (parent, y, w, d, t, mat, z=0) => { const m = mesh(parent, new THREE.TorusGeometry(w,t,10,56), mat, 0,y,z); m.rotation.x = PI/2; m.scale.set(1, d/w, 1); return m; };
 

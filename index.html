@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="NURITECH 3D 가상 오피스 · 디지털 사이니지, 키오스크, 소프트웨어">
-<title>NURITECH 가상 오피스</title>
+<meta name="description" content="NURITECH 3D 메타 오피스 · 디지털 사이니지, 키오스크, 소프트웨어">
+<title>NURITECH 메타 오피스</title>
 <!-- 웹앱: 홈 화면에 설치할 때 쓰는 정보와 아이콘 -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e0c16">
@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="css/performance.css">
 </head>
 <body>
-<canvas id="gl" aria-label="NURITECH 3D 가상 오피스"></canvas>
+<canvas id="gl" aria-label="NURITECH 3D 메타 오피스"></canvas>
 <div id="track" aria-hidden="true"></div>
 
 <!-- 전시관에서만 보이는 상단 버튼 줄. 버튼 폭이 스크롤 게이지 역할을 한다 -->
@@ -91,7 +91,7 @@
   <svg viewBox="0 0 26 26" aria-hidden="true"><path d="m4 4 18 18M22 4 4 22"/></svg></button>
   <a class="mb-viewer-link" id="mbViewLink" target="_blank" rel="noopener noreferrer" hidden></a>
 </div>
-<div id="loader"><b>NURITECH</b><div class="bar"><i id="prog"></i></div><small id="lmsg">가상 오피스의 문을 준비하고 있습니다</small></div>
+<div id="loader"><b>NURITECH</b><div class="bar"><i id="prog"></i></div><small id="lmsg">메타 오피스의 문을 준비하고 있습니다</small></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" crossorigin="anonymous"></script>
 <!-- 아래 순서를 지켜야 한다: 앞 파일에서 만든 것을 뒤 파일이 쓴다 -->
@@ -104,6 +104,7 @@
 <script src="js/core/wordmark.js"></script>
 <script src="js/content/defaults.js"></script>
 <script src="js/content/schema.js"></script>
+<script src="js/content/textbanner.js"></script>
 <script src="js/content/store.js"></script>
 <script src="js/world/android.js"></script>
 <script src="js/world/screens.js"></script>

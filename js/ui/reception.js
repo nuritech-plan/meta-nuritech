@@ -23,8 +23,8 @@ const Reception = {
     const items = this.items();
     if (!items.length) list.appendChild(this.make('p','empty','아직 등록된 알림이 없습니다.'));
     for (const n of items){
-      const a = this.make('article'), img = n.image ? this.make('img') : null;
-      if (img){ img.src = n.image; img.alt = ''; img.loading = 'lazy'; }
+      const a = this.make('article'), img = (n.image || n.design) ? this.make('img') : null;
+      if (img){ img.src = bannerSrc(n); img.alt = ''; img.loading = 'lazy'; }
       a.append(...[this.date(n), n.title && this.make('h3','',n.title), img, n.body && this.make('p','',n.body), this.go(n)].filter(Boolean));
       list.appendChild(a);
     }
@@ -32,12 +32,12 @@ const Reception = {
   /* 선택한 베너 하나: 사진은 가로폭에 맞춰 위에서부터 보이고, 누르면 크게 본다 */
   renderOne(list, n){
     const a = this.make('article','one'), pic = this.make('div','pic'), zoom = this.make('button'), img = this.make('img'), words = this.make('div','words');
-    img.alt = n.title || '베너 이미지';
+    img.alt = n.title || (n.design ? n.design.text : '베너 이미지');
     img.addEventListener('load', () => {
       a.classList.toggle('side', img.naturalHeight > img.naturalWidth*1.25 && !!words.childElementCount);
       a.classList.toggle('long', img.getBoundingClientRect().height > innerHeight*.52);
     });
-    img.src = n.image; zoom.type = 'button'; zoom.title = '크게 보기';
+    img.src = bannerSrc(n); zoom.type = 'button'; zoom.title = '크게 보기';
     zoom.addEventListener('click', () => BannerUI.showImage(n));
     zoom.appendChild(img); pic.appendChild(zoom);
     words.append(...[this.date(n), n.title.trim() && this.make('h3','',n.title), n.body.trim() && this.make('p','',n.body), this.go(n)].filter(Boolean));

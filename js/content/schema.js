@@ -33,7 +33,7 @@ function normalizeContent(raw){
     date: /^\d{4}-\d{2}-\d{2}$/.test(n.date) ? n.date : '', title:str(n.title,'',100), body:str(n.body,'',3000),
     image:safeImage(n.image), link:safeLink(n.link), linkLabel:str(n.linkLabel,'',40), hidden:n.hidden === true });
   /* 베너는 사진이 있어야 한다 */
-  const banners = (v, max) => list(v).map(obj).map(post).filter(b => b.image).slice(0,max);
+  const banners = (v, max, shape) => list(v).map(obj).map(b => { const p = post(b), design = normalizeDesign(b.design, shape); return design ? { ...p, image:'', design } : p; }).filter(b => b.image || b.design).slice(0,max);
   return {
     version: 1,
     greeting: need(r.greeting, D.greeting, 120),
@@ -44,7 +44,7 @@ function normalizeContent(raw){
     software: slots(D.software, r.software, 'title'),
     portfolio: slots(D.portfolio, r.portfolio, 'title'),
     news: list(r.news).map(obj).slice(0,NEWS_MAX).map(post).filter(n => n.title.trim() || n.body.trim()),
-    standBanners: banners(r.standBanners, STAND_MAX),
-    slideBanners: banners(r.slideBanners, SLIDE_MAX)
+    standBanners: banners(r.standBanners, STAND_MAX, 'stand'),
+    slideBanners: banners(r.slideBanners, SLIDE_MAX, 'slide')
   };
 }
