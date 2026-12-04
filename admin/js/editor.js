@@ -54,7 +54,7 @@ const askWhere = () => el('p', { class:'hint' }, '이 전시관의 제목, 설�
 const today = () => { const now = new Date(), pad = n => String(n).padStart(2,'0'); return `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`; };
 const blank = (image='', design=null) => ({ date:today(), title:'', body:'', image, link:'', linkLabel:'', hidden:false, ...(design ? { design } : {}) });
 function postFields(n){
-  const hide = el('input', { type:'checkbox', checked:n.hidden, onchange:() => { n.hidden = hide.checked; touched(); } });
+  const hide = el('input', { type:'checkbox', checked:n.hidden, onchange:() => { n.hidden = hide.checked; touched(); render(); } });
   return [field('날짜', n, 'date', { type:'date' }), field('제목', n, 'title', { max:100 }), field('내용', n, 'body', { area:true, max:3000 }),
     field('연결 주소 (선택)', n, 'link', { max:800, placeholder:'https://forms.gle/…' }), field('연결 버튼 이름 (선택)', n, 'linkLabel', { max:40, placeholder:'신청서 작성하기' }),
     el('label', {}, hide, '홈페이지에서 숨기기')];
@@ -68,9 +68,9 @@ function postView(){
     !list.length && el('p', { class:'hint' }, '아직 등록한 알림 글이 없습니다.')].flat();
 }
 const BANNER_KINDS = {
-  stand:{ key:'standBanners', name:'세로 베너', max:STAND_MAX, ratio:1/3, size:'권장 이미지 비율  가로 1 : 세로 3  (예: 600×1800)',
+  stand:{ key:'standBanners', name:'세로 베너', max:STAND_MAX, show:STAND_SHOW, ratio:1/3, size:'권장 이미지 비율  가로 1 : 세로 3  (예: 600×1800)',
     where:'로비 왼쪽, 접수원 앞쪽에 세우는 입간판입니다. 위에서부터 왼쪽 → 오른쪽 순서로 섭니다.', none:'등록한 세로 베너가 없으면 입간판은 하나도 보이지 않습니다.' },
-  slide:{ key:'slideBanners', name:'슬라이드 베너', max:SLIDE_MAX, ratio:4/3, size:'권장 이미지 비율  가로 4 : 세로 3  (예: 1200×900)',
+  slide:{ key:'slideBanners', name:'슬라이드 베너', max:SLIDE_MAX, show:SLIDE_SHOW, ratio:4/3, size:'권장 이미지 비율  가로 4 : 세로 3  (예: 1200×900)',
     where:'접수원 옆 뒷벽의 대형 디스플레이에 위에서부터 순서대로 넘어갑니다.', none:'등록한 슬라이드 베너가 없으면 디스플레이가 사라지고, 뒷벽의 회사 간판이 다시 크게(표어까지) 보입니다.' }
 };
 /* 홈페이지에 보이는 모습 그대로의 미리 보기: 가로폭에 맞추고, 세로로 길면 위쪽부터 */
@@ -116,6 +116,12 @@ function bannerText(item, kind){
     el('div', { class:'segs', role:'group', 'aria-label':'글자 정렬' }, aligns),
     el('div', { class:'colors' }, color('color','글자 색'), color('bg','배경색 (베너 색)')));
 }
+/* 이 베너가 로비에 보이는지, 대기 중인지 (숨긴 베너는 순서에서 뺀다) */
+function slotBadge(list, i, o){
+  if (list[i].hidden) return el('p', { class:'slot hid' }, '숨김 (로비·알림 목록에 안 나옴)');
+  const rank = list.slice(0, i+1).filter(b => !b.hidden).length;
+  return rank <= o.show ? el('p', { class:'slot on' }, `로비에 표시 · ${rank}번째`) : el('p', { class:'slot wait' }, `대기 · 로비에는 안 나오고 알림 목록에만 나옴`);
+}
 function bannerView(kind){
   const o = BANNER_KINDS[kind], list = Editor.draft[o.key], full = list.length >= o.max;
   const input = el('input', { type:'file', multiple:true, disabled:full, accept:'image/jpeg,image/png,image/webp,image/gif', onchange:async () => {
@@ -126,10 +132,11 @@ function bannerView(kind){
   return [el('h2', {}, `${o.name} (${list.length}/${o.max})`),
     el('p', { class:'ratio' }, o.size),
     el('p', { class:'hint' }, `${o.where} ${o.none}`),
+    el('p', { class:'notice' }, `${o.max}개까지 등록할 수 있지만, 로비에는 위에서부터 ${o.show}개만 보입니다. 그 아래 베너는 "대기" 상태로, 로비에는 나오지 않고 접수원의 알림 목록에만 나옵니다. 대기 중인 베너를 로비에 내보내려면 "위로"로 올리거나, 앞쪽 베너의 "홈페이지에서 숨기기"를 체크해 자리를 비워 주세요. (숨긴 베너는 로비와 알림 목록 모두에서 빠지고, 순서를 셀 때도 건너뜁니다.)`),
     el('p', { class:'hint' }, '누르면: 제목이나 내용이 있으면 알림 창에 그 베너의 내용이 열립니다(연결 주소가 있으면 버튼으로 보입니다). 제목과 내용 없이 연결 주소만 있으면 바로 그 주소가 열립니다. 둘 다 없으면 이미지만 크게 보입니다.'),
     el('p', { class:'addrow' }, el('label', { class:'file' }, input, el('span', { class:'btn' + (full ? ' off' : '') }, full ? `${o.max}개를 모두 등록했습니다` : '베너 사진 올려서 추가')),
       !full && el('button', { type:'button', class:'dark', onclick:() => { list.push(blank('', textDefault(kind))); touched(); render(); } }, '글자 베너 추가')),
-    el('div', { class:'cards' }, list.map((b,i) => el('div', { class:'card' + (b.design ? ' textcard ' + kind : '') }, el('div', {}, b.design ? bannerText(b, kind) : bannerPhoto(b, kind, o.ratio), orderTools(list, i, '베너')), el('div', {}, postFields(b))))),
+    el('div', { class:'cards' }, list.map((b,i) => el('div', { class:'card' + (b.design ? ' textcard ' + kind : '') }, el('div', {}, slotBadge(list, i, o), b.design ? bannerText(b, kind) : bannerPhoto(b, kind, o.ratio), orderTools(list, i, '베너')), el('div', {}, postFields(b))))),
     !list.length && el('p', { class:'hint' }, `아직 등록한 ${o.name}가 없습니다.`)].filter(Boolean);
 }
 

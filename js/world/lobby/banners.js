@@ -20,7 +20,7 @@ const Banners = {
   buildStands(g){
     const { w, h, foot, top } = STAND, mid = foot + h/2;
     const silver = std({ color:'#cfd0d6', metalness:1, roughness:.25 });
-    this.stands = liveBanners('standBanners').slice(0,STAND_MAX).map(item => {
+    this.stands = liveBanners('standBanners').slice(0,STAND_SHOW).map(item => {
       const s = new THREE.Group(); g.add(s);
       const B = new Batch();
       B.add(roundedSlab(.58,.36,.022,.02,.005), M.black, 0,.014,0, -PI/2);                      // 바닥판
@@ -67,7 +67,7 @@ const Banners = {
   },
 
   buildDisplay(g){
-    const items = liveBanners('slideBanners'); if (!items.length) return;
+    const items = liveBanners('slideBanners').slice(0,SLIDE_SHOW); if (!items.length) return;
     const { x, y, z, w, h } = SCREEN, d = new THREE.Group(); d.position.set(x,y,z); g.add(d);
     decal(d, w*1.35, h*1.55, additive('#8a74ff',.2), 0,0,-.05, 0);
     mesh(d, roundedSlab(w+.07, h+.07, .07, .022, .006), M.black).castShadow = true;

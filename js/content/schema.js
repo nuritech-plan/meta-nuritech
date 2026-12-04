@@ -1,6 +1,7 @@
 'use strict';
 /* 등록 내용의 형식 검사. 홈페이지와 관리 페이지가 함께 쓴다 */
-const SIGNAGE_MAX = 40, NEWS_MAX = 60, STAND_MAX = 3, SLIDE_MAX = 20;
+const SIGNAGE_MAX = 40, NEWS_MAX = 60, STAND_MAX = 30, SLIDE_MAX = 30;   // 등록할 수 있는 수
+const STAND_SHOW = 3, SLIDE_SHOW = 20;   // 로비에 실제로 보이는 수 (앞에서부터). 나머지는 대기하며 알림 목록에만 나온다
 function safeImage(path){
   return typeof path === 'string' && /^(uploads|images)\/[^\\?#<>"']+\.(jpe?g|png|webp|gif)$/i.test(path) && !path.includes('..') ? path : '';
 }

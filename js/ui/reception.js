@@ -8,10 +8,17 @@ const Reception = {
   greet(){
     android.bow(); $('#bubble').textContent = CONTENT.greeting; this.size = null; this.bubbleT = clamp(3.2 + CONTENT.greeting.length*.09, 5.2, 12); Voice.say(CONTENT.greeting);
   },
-  items(){ return CONTENT.news.filter(n => !n.hidden).sort((a,b) => b.date.localeCompare(a.date)); },
+  /* 알림 글과 입간판·슬라이드 베너를 한 목록에 날짜 최신순으로 (같은 날짜는 알림 → 입간판 → 슬라이드 순) */
+  kinds:new WeakMap(),
+  items(){
+    const all = [['알림','news'], ['입간판','standBanners'], ['슬라이드','slideBanners']].flatMap(([tag,key]) => liveBanners(key).map(n => (this.kinds.set(n, tag), n)));
+    return all.sort((a,b) => b.date.localeCompare(a.date));
+  },
   /* 글은 모두 textContent 로 넣어, 등록한 글이 화면 코드로 실행되지 않게 한다 */
   make(tag, cls, text){ const el = document.createElement(tag); if (cls) el.className = cls; if (text) el.textContent = text; return el; },
   date(n){ return n.date ? this.make('time','',n.date.replaceAll('-','.')) : null; },
+  /* 종류 표시(알림·입간판·슬라이드)와 날짜 */
+  meta(n){ const d = this.date(n), t = this.kinds.get(n); if (!t) return d; const m = this.make('div','meta'); m.append(this.make('span','kind', t), ...(d ? [d] : [])); return m; },
   go(n){
     if (!n.link) return null;
     const l = this.make('a','go',n.linkLabel || '자세히 보기'); l.href = n.link; l.target = '_blank'; l.rel = 'noopener noreferrer'; return l;
@@ -25,7 +32,7 @@ const Reception = {
     for (const n of items){
       const a = this.make('article'), img = (n.image || n.design) ? this.make('img') : null;
       if (img){ img.src = bannerSrc(n); img.alt = ''; img.loading = 'lazy'; }
-      a.append(...[this.date(n), n.title && this.make('h3','',n.title), img, n.body && this.make('p','',n.body), this.go(n)].filter(Boolean));
+      a.append(...[this.meta(n), n.title && this.make('h3','',n.title), img, n.body && this.make('p','',n.body), this.go(n)].filter(Boolean));
       list.appendChild(a);
     }
   },

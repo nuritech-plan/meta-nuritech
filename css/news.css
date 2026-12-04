@@ -10,6 +10,8 @@
 #newslist article{padding:15px 0;border-bottom:1px solid rgba(23,20,38,.11)}
 #newslist article:last-child{border-bottom:0}
 #newslist time{display:block;font:500 10.5px/1 var(--f-display);letter-spacing:.14em;color:var(--brass)}
+#newslist .meta{display:flex;align-items:center;gap:8px}
+#newslist .kind{flex:none;padding:3px 7px 2px;border-radius:10px;background:rgba(106,75,255,.12);color:#4b33c4;font:600 10.5px/1.2 var(--f-body, inherit);letter-spacing:.02em}
 #newslist h3{margin:7px 0 0;font-size:15px;font-weight:500;line-height:1.45;word-break:keep-all}
 #newslist img{display:block;width:100%;height:auto;margin-top:10px;border-radius:3px}
 #newslist p{margin:7px 0 0;font-size:13px;line-height:1.7;color:var(--ink-soft);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;user-select:text}
